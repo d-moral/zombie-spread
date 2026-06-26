@@ -1,0 +1,23 @@
+{
+  "name": "tp_software",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mai-higa/TP_software.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mai-higa/TP_software/issues"
+  },
+  "homepage": "https://github.com/mai-higa/TP_software#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
