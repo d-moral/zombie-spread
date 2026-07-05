@@ -1,30 +1,21 @@
 import { Router } from 'express'
+import { getCiudades, getCiudad, createCiudad, updateCiudad, deleteCiudad } from '../controllers/ciudades.js'
 
 const router = Router()
 
-// GET --> trae todas las ciudades
-router.get('/', (req, res) => {
-    res.json([])
-})
+// GET /api/ciudades → trae todas las ciudades
+router.get('/', getCiudades)
 
-// GET --> trae una ciudad por id
-router.get('/:id', (req, res) => {
-    res.json({})
-})
+// GET /api/ciudades/:id → trae una ciudad por id
+router.get('/:id', getCiudad)
 
-// POST --> crea una ciudad nueva
-router.post('/', (req, res) => {
-    res.json({})
-})
+// POST /api/ciudades → crea una ciudad nueva
+router.post('/', createCiudad)
 
-// PUT --> edita una ciudad
-router.put('/:id', (req, res) => {
-    res.json({})
-})
+// PUT /api/ciudades/:id → edita una ciudad
+router.put('/:id', updateCiudad)
 
-// DELETE --> borra una ciudad
-router.delete('/:id', (req, res) => {
-    res.json({})
-})
+// DELETE /api/ciudades/:id → borra una ciudad
+router.delete('/:id', deleteCiudad)
 
 export default router
