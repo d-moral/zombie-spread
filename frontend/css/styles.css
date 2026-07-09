@@ -1,0 +1,233 @@
+/* ============================================================================
+   styles.css — Tema visual de ZombieSpread
+   Estética: fondo casi negro, acentos rojo sangre, tipografía condensada en
+   mayúsculas. Solo CSS puro (sin frameworks ni fuentes externas).
+   ========================================================================== */
+
+:root {
+  --bg:          #0c0d0f;
+  --bg-2:        #141619;
+  --panel:       #16181c;
+  --panel-2:     #1c1f24;
+  --border:      #2a2d34;
+  --rojo:        #e5322e;
+  --rojo-oscuro: #9e1c1a;
+  --texto:       #e8e9ea;
+  --texto-tenue: #9aa0a6;
+  --verde:       #37c26b;
+  --amarillo:    #f2c14e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--texto);
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+/* ---------- Header / barra superior ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-2);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 18px;
+}
+
+.brand .logo {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: var(--rojo);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 22px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.topbar nav a {
+  color: var(--texto-tenue);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.topbar nav a:hover,
+.topbar nav a.activo { color: var(--rojo); }
+
+/* ---------- Layout general ---------- */
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 28px 80px;
+}
+
+.page-head h1 {
+  font-size: 44px;
+  line-height: 1.05;
+  margin: 0 0 8px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--rojo);
+}
+
+.page-head p {
+  color: var(--texto-tenue);
+  margin: 0 0 24px;
+  max-width: 640px;
+}
+
+/* ---------- Controles ---------- */
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.controles label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+select,
+button {
+  font: inherit;
+  color: var(--texto);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+button.primario {
+  background: var(--rojo);
+  border-color: var(--rojo);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+button.primario:hover { background: var(--rojo-oscuro); }
+
+/* ---------- Aviso (banner) ---------- */
+.aviso {
+  border: 1px solid var(--amarillo);
+  background: rgba(242, 193, 78, 0.08);
+  color: var(--amarillo);
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.aviso[hidden] { display: none; }
+
+/* ---------- Tabla ---------- */
+.tabla-wrap {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+  background: var(--panel);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+thead th {
+  text-align: left;
+  padding: 14px 16px;
+  background: var(--panel-2);
+  color: var(--texto-tenue);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--panel-2); }
+
+.vacio {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--texto-tenue);
+}
+
+/* ---------- Badges de resultado ---------- */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge.victoria { background: rgba(55, 194, 107, 0.15); color: var(--verde); }
+.badge.derrota  { background: rgba(229, 50, 46, 0.15);  color: var(--rojo); }
+.badge.contra   { background: rgba(242, 193, 78, 0.15); color: var(--amarillo); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; gap: 10px 16px; padding: 14px 16px; }
+  .topbar nav { gap: 16px; flex-wrap: wrap; }
+  .page-head h1 { font-size: 32px; }
+  main { padding: 28px 16px 60px; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tbody tr {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  tbody td { border: none; padding: 8px 14px; }
+  tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--texto-tenue);
+  }
+}
