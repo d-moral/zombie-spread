@@ -1,46 +1,57 @@
 // ============================================================================
 // services/motor.js — Motor del juego (reglas de negocio)
 // ----------------------------------------------------------------------------
-// Servicio con las REGLAS puras del juego. No usa variables globales ni accede
-// a la base de datos: cada función recibe los datos que necesita por parámetro
-// y devuelve un resultado. El estado real (ciudades, sectores, hordas, ataques)
-// vive en la base de datos y lo maneja el controlador, que es quien llama a
-// estas funciones.
+// Reglas PURAS del juego (sección 4 del plan de desarrollo). No usa variables
+// globales ni accede a la base de datos: cada función recibe los datos que
+// necesita por parámetro y devuelve un resultado. El estado real vive en la
+// base y lo maneja el controlador, que es quien llama a estas funciones.
 // ============================================================================
 
-// Topes de cada tramo de infección. Enviar hasta N zombies da el nivel
-// correspondiente a su posición (índice + 1). Más allá del último tope, el
-// nivel es 10. Cuantos más zombies se mandan, más alto el nivel de infección.
-const TRAMOS_INFECCION = [5, 10, 20, 30, 45, 60, 80, 105, 135]
+// Cada sector libre que le queda a los humanos aporta esta fuerza a la
+// contraofensiva (regla 4). Más territorio libre = contraataque más fuerte.
+const FUERZA_POR_SECTOR_LIBRE = 10
 
 /**
- * Convierte la cantidad de zombies enviados en un nivel de infección (1-10)
- * mediante una función de tramos.
+ * Regla 1 — Resuelve un ataque comparando la infección de la horda contra la
+ * resistencia del sector. Función PURA: no toca la base, solo calcula.
  *
- * @param {number} cantidadZombies  Cantidad de zombies enviados al ataque.
- * @returns {number} Nivel de infección (0 si no se envían zombies, 1-10 si sí).
+ *   VICTORIA si  nivelInfeccionHorda >= nivelResistenciaSector.
+ *   DERROTA  si  es menor.
+ *
+ * @param {object} datos  { nivelInfeccionHorda, nivelResistenciaSector, cantidadZombies }
+ * @returns {object} Desenlace:
+ *   { resultado: 'victoria'|'derrota', bajas, nivelResistenciaResultante,
+ *     nuevaHordaNivelInfeccion|null }
  */
-export function calcularNivelInfeccion(cantidadZombies) {
-  if (cantidadZombies <= 0) return 0
-  for (let i = 0; i < TRAMOS_INFECCION.length; i++) {
-    if (cantidadZombies <= TRAMOS_INFECCION[i]) return i + 1
+export function resolverAtaque({ nivelInfeccionHorda, nivelResistenciaSector, cantidadZombies }) {
+  const victoria = nivelInfeccionHorda >= nivelResistenciaSector
+  const bajas = calcularBajas(cantidadZombies, victoria, nivelInfeccionHorda, nivelResistenciaSector)
+
+  return {
+    resultado: victoria ? 'victoria' : 'derrota',
+    bajas,
+    // En derrota el sector se refuerza (+1); en victoria queda igual.
+    nivelResistenciaResultante: victoria ? nivelResistenciaSector : nivelResistenciaSector + 1,
+    // En victoria se genera una horda nueva con nivel_infeccion = la resistencia
+    // que tenía el sector conquistado (regla 1). En derrota no se genera.
+    nuevaHordaNivelInfeccion: victoria ? nivelResistenciaSector : null,
   }
-  return 10
 }
 
 /**
  * Calcula cuántos zombies se pierden en un ataque.
- * En una derrota se pierde toda la horda. En una victoria las bajas son
- * parciales: cuanto más ajustada la pelea (menos margen sobre la resistencia),
- * más zombies caen; siempre cae al menos un 5%.
+ * En una derrota se pierde toda la fuerza comprometida. En una victoria las
+ * bajas son parciales: cuanto más ajustada la pelea (menos margen sobre la
+ * resistencia), más caen; siempre cae al menos un 5%.
  *
- * @param {number} cantidadZombies   Zombies que participaron del ataque.
- * @param {number} nivelInfeccion    Nivel de infección logrado (1-10).
- * @param {number} nivelResistencia  Resistencia del sector objetivo.
- * @returns {number} Cantidad de zombies dados de baja.
+ * @param {number}  cantidadZombies   Zombies comprometidos en el ataque.
+ * @param {boolean} victoria          Si el ataque fue victoria.
+ * @param {number}  nivelInfeccion    Nivel de infección de la horda.
+ * @param {number}  nivelResistencia  Resistencia del sector objetivo.
+ * @returns {number} Zombies dados de baja.
  */
-export function calcularBajas(cantidadZombies, nivelInfeccion, nivelResistencia) {
-  if (nivelInfeccion < nivelResistencia) return cantidadZombies
+export function calcularBajas(cantidadZombies, victoria, nivelInfeccion, nivelResistencia) {
+  if (!victoria) return cantidadZombies
 
   const margen = nivelInfeccion - nivelResistencia
   let fraccion = 0.4 - margen * 0.05
@@ -49,42 +60,73 @@ export function calcularBajas(cantidadZombies, nivelInfeccion, nivelResistencia)
 }
 
 /**
- * Resuelve un ataque a partir de los datos de la horda y del sector objetivo.
- * Función PURA: no toca la base de datos, solo calcula el desenlace.
+ * Regla 3 — Restricción de tipo. Un sector solo es atacable si su tipo coincide
+ * con el de al menos un sector ya infectado.
  *
- * Si el nivel de infección >= resistencia del sector -> victoria.
- * Si es menor -> derrota (se pierde toda la horda y el sector se refuerza en 1).
- *
- * @param {object} datos  { cantidadZombies, nivelResistencia }
- * @returns {object} Desenlace del ataque:
- *   { nivelInfeccion, resultado: 'victoria'|'derrota', bajas,
- *     nivelResistenciaResultante, zombiesSobrevivientes }
+ * @param {string}   tipoObjetivo     Tipo del sector que se quiere atacar.
+ * @param {string[]} tiposInfectados  Tipos de los sectores ya infectados.
+ * @returns {boolean} true si el tipo está habilitado.
  */
-export function resolverAtaque({ cantidadZombies, nivelResistencia }) {
-  const nivelInfeccion = calcularNivelInfeccion(cantidadZombies)
-  const victoria = nivelInfeccion >= nivelResistencia
-  const bajas = calcularBajas(cantidadZombies, nivelInfeccion, nivelResistencia)
-
-  return {
-    nivelInfeccion,
-    resultado: victoria ? 'victoria' : 'derrota',
-    bajas,
-    // Si pierde, el sector sube su resistencia en 1; si gana, queda igual.
-    nivelResistenciaResultante: victoria ? nivelResistencia : nivelResistencia + 1,
-    // Sobrevivientes de la horda (en una derrota mueren todos).
-    zombiesSobrevivientes: cantidadZombies - bajas,
-  }
+export function tipoPermitido(tipoObjetivo, tiposInfectados) {
+  return tiposInfectados.includes(tipoObjetivo)
 }
 
 /**
- * Evalúa si un ataque dispara una contraofensiva: ocurre cuando el jugador
- * comprometió más del 80% de su fuerza total en una sola ofensiva.
+ * Regla 4 — Decide si un ataque dispara la contraofensiva: ocurre cuando se
+ * comprometió más del 80% de los zombies totales en ese ataque.
  *
- * @param {number} zombiesEnviados  Zombies usados en el ataque.
- * @param {number} fuerzaTotal      Fuerza total disponible del jugador.
- * @returns {boolean} true si corresponde lanzar una contraofensiva.
+ * @param {number} cantidadComprometida  Zombies usados en el ataque.
+ * @param {number} zombiesTotales        Fuerza total del jugador.
+ * @returns {boolean} true si corresponde contraofensiva.
  */
-export function evaluarContraofensiva(zombiesEnviados, fuerzaTotal) {
-  if (fuerzaTotal <= 0) return false
-  return zombiesEnviados > fuerzaTotal * 0.8
+export function evaluarContraofensiva(cantidadComprometida, zombiesTotales) {
+  if (zombiesTotales <= 0) return false
+  return cantidadComprometida > zombiesTotales * 0.8
+}
+
+/**
+ * Regla 4 — Resuelve la contraofensiva de los supervivientes. Golpea al sector
+ * infectado MENOS defendido, con fuerza proporcional a los sectores libres que
+ * les quedan a los humanos. Función PURA.
+ *
+ * @param {object}   datos  { sectoresInfectados, cantidadSectoresLibres }
+ * @param {object[]} datos.sectoresInfectados     Sectores infectados ({ id, nombre, zombies_asignados }).
+ * @param {number}   datos.cantidadSectoresLibres Cantidad de sectores todavía libres.
+ * @returns {object} { hubo, sectorId, sectorNombre, bajas }
+ */
+export function aplicarContraofensiva({ sectoresInfectados, cantidadSectoresLibres }) {
+  if (!sectoresInfectados || sectoresInfectados.length === 0) {
+    return { hubo: false, sectorId: null, sectorNombre: null, bajas: 0 }
+  }
+
+  // Sector infectado con menos zombies defendiendo.
+  const objetivo = sectoresInfectados.reduce((a, b) =>
+    b.zombies_asignados < a.zombies_asignados ? b : a
+  )
+
+  const fuerza = cantidadSectoresLibres * FUERZA_POR_SECTOR_LIBRE
+  const bajas = Math.min(fuerza, objetivo.zombies_asignados)
+
+  return { hubo: true, sectorId: objetivo.id, sectorNombre: objetivo.nombre, bajas }
+}
+
+/**
+ * Regla 5 — Calcula el estado de la ciudad a partir de sus sectores y hordas.
+ *
+ *   'conquistada' → todos los sectores están infectados.
+ *   'contenida'   → todas las hordas erradicadas y no queda ningún sector infectado.
+ *   'en_juego'    → cualquier otro caso.
+ *
+ * @param {object}   datos  { sectores, hordas }
+ * @returns {'conquistada'|'contenida'|'en_juego'}
+ */
+export function recalcularEstadoCiudad({ sectores, hordas }) {
+  const todosInfectados = sectores.length > 0 && sectores.every((s) => s.estado === 'infectado')
+  if (todosInfectados) return 'conquistada'
+
+  const hayInfectados = sectores.some((s) => s.estado === 'infectado')
+  const todasErradicadas = hordas.length > 0 && hordas.every((h) => h.estado === 'erradicada')
+  if (todasErradicadas && !hayInfectados) return 'contenida'
+
+  return 'en_juego'
 }

@@ -1,5 +1,11 @@
 import pool from '../db.js'
-import { resolverAtaque as resolverAtaqueMotor } from '../services/motor.js'
+import {
+  resolverAtaque as resolverAtaqueMotor,
+  evaluarContraofensiva,
+  aplicarContraofensiva,
+  recalcularEstadoCiudad,
+  tipoPermitido,
+} from '../services/motor.js'
 
 // ============================================================================
 // CRUD de ataques (para el panel de administración)
@@ -105,15 +111,16 @@ export const deleteAtaque = async (req, res) => {
 }
 
 // ============================================================================
-// Acción de juego: resolver un ataque usando el motor
+// Acción de juego: resolver un ataque usando el motor (reglas de la sección 4)
 // ----------------------------------------------------------------------------
-// POST /api/ataques/resolver  body: { horda_id, sector_objetivo_id }
-// Lee el estado actual de la base, delega el cálculo en el servicio motor
-// (lógica pura) y persiste las consecuencias. Usa una transacción porque toca
-// varias tablas: o se aplica todo el desenlace o no se aplica nada.
+// POST /api/ataques/atacar
+//   body: { horda_id, sector_objetivo_id, cantidad_zombies? }
+// Lee el estado actual de la base, delega los cálculos en el servicio motor
+// (lógica pura) y persiste las consecuencias. Todo dentro de una transacción:
+// o se aplica el desenlace completo o no se aplica nada.
 // ============================================================================
 export const resolverAtaqueController = async (req, res) => {
-  const { horda_id, sector_objetivo_id } = req.body
+  const { horda_id, sector_objetivo_id, cantidad_zombies } = req.body
 
   if (!horda_id || !sector_objetivo_id) {
     return res.status(400).json({ error: 'Faltan horda_id y/o sector_objetivo_id' })
@@ -123,7 +130,7 @@ export const resolverAtaqueController = async (req, res) => {
   try {
     await client.query('BEGIN')
 
-    // 1. Traer la horda atacante y validar que esté activa.
+    // 1. Traer la horda atacante y validar que esté activa (regla 2).
     const hordaRes = await client.query('SELECT * FROM horda WHERE id = $1', [horda_id])
     if (hordaRes.rows.length === 0) {
       await client.query('ROLLBACK')
@@ -135,7 +142,7 @@ export const resolverAtaqueController = async (req, res) => {
       return res.status(409).json({ error: 'La horda no está activa' })
     }
 
-    // 2. Traer el sector objetivo y validar que sea atacable (libre).
+    // 2. Traer el sector objetivo y validar que esté libre.
     const sectorRes = await client.query('SELECT * FROM sector WHERE id = $1', [sector_objetivo_id])
     if (sectorRes.rows.length === 0) {
       await client.query('ROLLBACK')
@@ -147,15 +154,34 @@ export const resolverAtaqueController = async (req, res) => {
       return res.status(409).json({ error: 'El sector no está libre para ser atacado' })
     }
 
-    // 3. Delegar el cálculo del desenlace en el motor (lógica pura).
+    // 3. Traer el estado de la ciudad y sus sectores/hordas (para reglas 3, 4 y 5).
+    const sectoresRes = await client.query('SELECT * FROM sector WHERE ciudad_id = $1', [sector.ciudad_id])
+    const sectores = sectoresRes.rows
+    const infectados = sectores.filter((s) => s.estado === 'infectado')
+
+    // Regla 3 — Restricción de tipo: el objetivo debe coincidir con el tipo de
+    // algún sector ya infectado. (Si no hay ninguno infectado, no se aplica.)
+    const tiposInfectados = infectados.map((s) => s.tipo)
+    if (tiposInfectados.length > 0 && !tipoPermitido(sector.tipo, tiposInfectados)) {
+      await client.query('ROLLBACK')
+      return res.status(409).json({
+        error: `No se puede atacar un sector "${sector.tipo}": ningún sector infectado es de ese tipo`,
+      })
+    }
+
+    // Zombies comprometidos en el ataque: los del body, o los de la horda por defecto.
+    const cantidadComprometida = cantidad_zombies ?? horda.cantidad_zombies
+
+    // 4. Delegar el desenlace en el motor (regla 1, lógica pura).
     const desenlace = resolverAtaqueMotor({
-      cantidadZombies: horda.cantidad_zombies,
-      nivelResistencia: sector.nivel_resistencia,
+      nivelInfeccionHorda: horda.nivel_infeccion,
+      nivelResistenciaSector: sector.nivel_resistencia,
+      cantidadZombies: cantidadComprometida,
     })
 
-    // 4. Registrar el ataque en la base.
+    // 5. Registrar el ataque principal.
     const notas = `Horda "${horda.nombre}" atacó ${sector.nombre}: ${desenlace.resultado} ` +
-      `(infección ${desenlace.nivelInfeccion} vs resistencia ${sector.nivel_resistencia})`
+      `(infección ${horda.nivel_infeccion} vs resistencia ${sector.nivel_resistencia})`
     const ataqueRes = await client.query(
       `INSERT INTO ataque
         (horda_id, sector_objetivo_id, resultado, bajas_zombies,
@@ -165,40 +191,97 @@ export const resolverAtaqueController = async (req, res) => {
       [horda_id, sector_objetivo_id, desenlace.resultado, desenlace.bajas, sector.nivel_resistencia, notas]
     )
 
-    // 5. Aplicar las consecuencias según el resultado.
+    // 6. Aplicar las consecuencias según el resultado (regla 1).
     if (desenlace.resultado === 'victoria') {
-      // El sector queda infectado y su población se convierte en zombies.
+      // El sector queda infectado; su población se suma al pool de zombies...
       await client.query(
         `UPDATE sector SET estado = 'infectado', poblacion = 0 WHERE id = $1`,
         [sector_objetivo_id]
       )
-      const zombiesGanados = desenlace.zombiesSobrevivientes + sector.poblacion
       await client.query(
         `UPDATE ciudad SET zombies_disponibles = zombies_disponibles + $1 WHERE id = $2`,
-        [zombiesGanados, sector.ciudad_id]
+        [sector.poblacion, sector.ciudad_id]
       )
-      // La horda sigue activa con los sobrevivientes.
+      // ...y se genera una horda nueva desde el sector recién conquistado.
       await client.query(
-        `UPDATE horda SET cantidad_zombies = $1 WHERE id = $2`,
-        [desenlace.zombiesSobrevivientes, horda_id]
+        `INSERT INTO horda (sector_origen_id, nombre, nivel_infeccion, cantidad_zombies, estado)
+         VALUES ($1, $2, $3, $4, 'activa')`,
+        [sector_objetivo_id, `Brote de ${sector.nombre}`, desenlace.nuevaHordaNivelInfeccion, sector.poblacion]
       )
     } else {
-      // Derrota: el sector se refuerza y la horda queda erradicada.
+      // Derrota: el sector se refuerza (+1) y la horda queda erradicada.
       await client.query(
         `UPDATE sector SET nivel_resistencia = $1 WHERE id = $2`,
         [desenlace.nivelResistenciaResultante, sector_objetivo_id]
       )
       await client.query(
-        `UPDATE horda SET estado = 'erradicada', cantidad_zombies = 0 WHERE id = $1`,
+        `UPDATE horda SET estado = 'erradicada' WHERE id = $1`,
         [horda_id]
       )
     }
+
+    // 7. Contraofensiva (regla 4): si se comprometió más del 80% de la fuerza total.
+    let contra = { hubo: false }
+    const zombiesEnDefensa = sectores.reduce((acc, s) => acc + s.zombies_asignados, 0)
+    const ciudadRes = await client.query('SELECT zombies_disponibles FROM ciudad WHERE id = $1', [sector.ciudad_id])
+    const zombiesTotales = (ciudadRes.rows[0]?.zombies_disponibles ?? 0) + zombiesEnDefensa
+
+    if (evaluarContraofensiva(cantidadComprometida, zombiesTotales)) {
+      // Se recalcula quiénes están infectados/libres tras el ataque.
+      const infectadosAhora = sectores.filter(
+        (s) => s.estado === 'infectado' || s.id === sector_objetivo_id
+      )
+      const cantidadSectoresLibres = sectores.filter(
+        (s) => s.estado === 'libre' && s.id !== sector_objetivo_id
+      ).length
+
+      contra = aplicarContraofensiva({
+        sectoresInfectados: infectadosAhora,
+        cantidadSectoresLibres,
+      })
+
+      if (contra.hubo && contra.bajas > 0) {
+        await client.query(
+          `UPDATE sector SET zombies_asignados = zombies_asignados - $1 WHERE id = $2`,
+          [contra.bajas, contra.sectorId]
+        )
+        await client.query(
+          `INSERT INTO ataque
+            (horda_id, sector_objetivo_id, resultado, bajas_zombies,
+             nivel_resistencia_al_momento, es_contraofensiva, notas)
+           VALUES ($1, $2, 'derrota', $3, $4, TRUE, $5)`,
+          [
+            horda_id,
+            contra.sectorId,
+            contra.bajas,
+            sector.nivel_resistencia,
+            `Contraofensiva de supervivientes sobre ${contra.sectorNombre}`,
+          ]
+        )
+      }
+    }
+
+    // 8. Recalcular el estado de la ciudad (regla 5) con los datos ya actualizados.
+    const sectoresFinRes = await client.query('SELECT * FROM sector WHERE ciudad_id = $1', [sector.ciudad_id])
+    const hordasFinRes = await client.query(
+      `SELECT h.* FROM horda h
+       JOIN sector s ON h.sector_origen_id = s.id
+       WHERE s.ciudad_id = $1`,
+      [sector.ciudad_id]
+    )
+    const nuevoEstado = recalcularEstadoCiudad({
+      sectores: sectoresFinRes.rows,
+      hordas: hordasFinRes.rows,
+    })
+    await client.query('UPDATE ciudad SET estado = $1 WHERE id = $2', [nuevoEstado, sector.ciudad_id])
 
     await client.query('COMMIT')
 
     res.status(201).json({
       ataque: ataqueRes.rows[0],
       desenlace,
+      contraofensiva: contra,
+      estadoCiudad: nuevoEstado,
     })
   } catch (error) {
     await client.query('ROLLBACK')

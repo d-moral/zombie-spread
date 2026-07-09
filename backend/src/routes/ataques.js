@@ -10,9 +10,9 @@ import {
 
 const router = Router()
 
-// POST /api/ataques/resolver → resuelve un ataque con el motor y persiste el desenlace.
-// (Va antes de /:id para que "resolver" no se confunda con un id.)
-router.post('/resolver', resolverAtaqueController)
+// POST /api/ataques/atacar → resuelve un ataque con el motor y persiste el desenlace.
+// (Va antes de /:id para que "atacar" no se confunda con un id.)
+router.post('/atacar', resolverAtaqueController)
 
 // GET /api/ataques → trae todos los ataques
 router.get('/', getAtaques)
