@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZombieSpread</title>
+    <link rel="stylesheet" href="css/styles-ciudad.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-logo">
+            <img src="img/logo.png" alt="logo">
+            <div>
+                <h1>ZOMBIESPREAD</h1>
+                <h3>SIMULADOR TÁCTICO</h3>
+            </div>
+        </div>
+        <p>TRABAJO GRUPAL REALIZADO POR EL EQUIPO DINAMO</p>
+    </header>
+
+    <!-- REGISTRO DE DATOS -->
+    <section id="registro">
+    <h2>📖 REGISTRO</h2>
+    <div class="stats">
+        <div class="card-stat">
+            <h3>INFECTADOS ACTIVOS (LIBRES)</h3>
+            <p id="zombies-disponibles">120 Z</p>
+            <span>Zombies listos para atacar o defender territorios.</span>
+        </div>
+        <div class="card-stat">
+            <h3>HORDA MUNDIAL TOTAL</h3>
+            <p id="horda-total">160 Z</p>
+            <span>Infección total: libres + protegiendo</span>
+        </div>
+        <div class="card-stat">
+            <h3>CIVILES TOTALES RESTANTES</h3>
+            <p id="civiles-total">500 H</p>
+            <span>Humanos entre todas las regiones disponibles.</span>
+        </div>
+        <div class="card-stat">
+            <h3>ZONAS LIBRES TOTALES</h3>
+            <p id="zonas-libres">3</p>
+            <span>Regiones no asaltadas efectivamente.</span>
+        </div>
+    </div>
+    </section>
+
+
+    <!-- ZONAS DE ATAQUE -->
+    <section id="zonas-ataque">
+        <h2>💀 ZONAS LIBERADAS</h2>
+        <div class="zona">
+            <div class="card-zona">
+                <h3>ESCUELA PRIMARIA</h3>
+                <h5>DIFICULTAD DE ASALTO:</h5>
+                <h6>Defensa:</h6>
+                <h6>Población:</h6>
+                <button>INVADIR</button>
+            </div>
+            <div class="card-zona">
+                <h3>SUBTE A</h3>
+                <h5>DIFICULTAD DE ASALTO:</h5>
+                <h6>Defensa:</h6>
+                <h6>Población:</h6>
+                <button>INVADIR</button>
+            </div>
+            <div class="card-zona">
+                <h3>DEPÓSITO DE SUMINISTROS</h3>
+                <h5>DIFICULTAD DE ASALTO:</h5>
+                <h6>Defensa:</h6>
+                <h6>Población:</h6>
+                <button>INVADIR</button>
+            </div>
+            <div class="card-zona">
+                <h3>HOSPITAL</h3>
+                <h5>DIFICULTAD DE ASALTO:</h5>
+                <h6>Defensa:</h6>
+                <h6>Población:</h6>
+                <button>INVADIR</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="zonas-dominadas">
+        <h2>🔒 ZONAS DOMINADAS</h2>
+        <div class="dominadas">
+            <div class="card-zona-dominada">
+                <h3>LABORATORIO</h3>
+                <h5>DIFICULTAD DE ASALTO:</h5>
+                <h6>Defensa:</h6>
+                <h6>Población:</h6>
+            </div>
+            <div class="card-zona-dominada">
+                <h3>TIENDA</h3>
+                <h5>DIFICULTAD DE ASALTO:</h5>
+                <h6>Defensa:</h6>
+                <h6>Población:</h6>
+            </div>
+        </div>
+
+    </section>
+
+    <script src="js/ciudades.js"></script>
+</body>
+</html>
