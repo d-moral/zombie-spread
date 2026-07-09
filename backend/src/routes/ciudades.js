@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { getCiudades, getCiudad, createCiudad, updateCiudad, deleteCiudad } from '../controllers/ciudades.js'
+import { getCiudades, getCiudad, createCiudad, updateCiudad, deleteCiudad, getEstadoCiudad } from '../controllers/ciudades.js'
 
 const router = Router()
 
@@ -17,5 +17,8 @@ router.put('/:id', updateCiudad)
 
 // DELETE /api/ciudades/:id → borra una ciudad
 router.delete('/:id', deleteCiudad)
+
+// GET /api/ciudades/:id/estado
+router.get('/:id/estado', getEstadoCiudad)
 
 export default router
