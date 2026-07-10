@@ -69,3 +69,25 @@ export const deleteCiudad = async (req, res) => {
         res.status(500).json({ error: 'Error al eliminar la ciudad' })
     }
 }
+
+// GET /api/ciudades/:id/estado
+export const getEstadoCiudad = async (req, res) => {
+    try {
+        const { id } = req.params
+        const ciudad = await pool.query('SELECT * FROM ciudad WHERE id = $1', [id])
+        if (ciudad.rows.length === 0) {
+            return res.status(404).json({ error: 'Ciudad no encontrada' })
+        }
+        const sectores = await pool.query('SELECT * FROM sector WHERE ciudad_id = $1', [id])
+        const hordas = await pool.query(
+            'SELECT * FROM horda WHERE sector_origen_id IN (SELECT id FROM sector WHERE ciudad_id = $1)', [id]
+        )
+        res.json({
+            ciudad: ciudad.rows[0],
+            sectores: sectores.rows,
+            hordas: hordas.rows
+        })
+    } catch (error) {
+        res.status(500).json({ error: 'Error al obtener estado de ciudad' })
+    }
+}

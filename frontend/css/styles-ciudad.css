@@ -1,0 +1,244 @@
+/*===== FUENTES DE TEXTO ====*/
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+
+/* ===== VARIABLES DE COLOR ===== */
+:root {
+    --color-fondo: #0a0a0a;
+    --color-carta: #1a1a1a;
+    --color-rojo: #cc0000;
+    --color-borde: #2e2e2e;
+    --color-verde: #39ff14;
+    --color-texto: #ffffff;
+    --color-texto-gris: #d2d2d2;
+}
+/* ===== BASE ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: 'Courier New', monospace;
+}
+
+/* ===== HEADER ===== */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--color-borde);
+    padding: 50px;
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-logo img {
+    width: 40px;
+    height: 40px;
+}
+
+header h1 {
+    color: #e46363;
+    font-size: 24px;
+    letter-spacing: 4px;
+    font-family: "Space Mono", monospace;
+    font-style: italic;
+    letter-spacing: -0.5px; /* Junta las letras */
+    text-shadow: 
+        0 0 9px #ff1a1a,
+        0 0 1px #ff0000;
+}
+
+header h3 {
+    color: #a70606;
+    letter-spacing: 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    text-align: center;
+}
+
+header p {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: #838383;
+}
+
+header img{
+    width: 40px;
+}
+
+/* ===== REGISTROS ===== */
+#registro {
+    background-color: #111;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    padding: 30px;
+    font-family: "Bebas Neue", sans-serif;
+}
+
+#registro h2 {
+    margin-bottom: 20px;
+    font-family: "Bebas Neue", sans-serif;
+    letter-spacing: 1px;
+}
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    font-family: "Bebas Neue", sans-serif;
+}
+
+.card-stat {
+    background-color: var(--color-carta);
+    border-radius: 8px;
+    padding: 20px;
+    font-family: "Bebas Neue", sans-serif;
+    letter-spacing: 1px;
+}
+
+.card-stat p {
+    color: var(--color-verde);
+    font-size: 28px;
+    margin: 12px 0;
+    font-family: "Bebas Neue", sans-serif;
+}
+
+#civiles-total {
+    color: var(--color-rojo)
+}
+
+#zonas-libres {
+    color: var(--color-rojo)
+}
+
+/* ==== ZONAS DE ATAQUE ====*/
+
+#zonas-ataque {
+    background-color: #111;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    padding: 30px;
+}
+
+#zonas-ataque h2 {
+    margin-bottom: 20px;
+    font-family: "Bebas Neue", sans-serif;
+    letter-spacing: 1px;
+    color:var(--color-rojo)
+}
+
+.zona {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    background-image: url('../img/imagen-ciudad.jpeg');
+    background-size: cover;
+    background-position: center;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.card-zona {
+    background-color: var(--color-carta);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.card-zona h3 {
+    color: var(--color-texto);
+    font-size: 25px;
+    margin: 12px 0;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: normal;
+}
+
+.card-zona h5 {
+    color: var(--color-texto-gris);
+    font-size: 19px;
+    margin: 12px 0;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: normal;
+}
+.card-zona h6 {
+    color: var(--color-texto-gris);
+    font-size: 19px;
+    margin: 12px 0;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: normal;
+}
+
+.card-zona button {
+    display: block;
+    margin-top: 16px;
+    background-color: #5a0000;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    font-family: 'Space Mono', monospace;
+    margin-left: auto
+}
+
+/* ==== ZONAS DOMINADAS ====*/
+
+#zonas-dominadas {
+    background-color: #111;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    padding: 30px;
+}
+
+#zonas-dominadas h2 {
+    margin-bottom: 20px;
+    font-family: "Bebas Neue", sans-serif;
+    letter-spacing: 1px;
+    color:var(--color-verde)
+}
+
+.dominadas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.card-zona-dominada {
+    background-color: var(--color-carta);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.card-zona-dominada h3 {
+    color: var(--color-texto);
+    font-size: 25px;
+    margin: 12px 0;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: normal;
+}
+
+.card-zona-dominada h5 {
+    color: var(--color-texto-gris);
+    font-size: 19px;
+    margin: 12px 0;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: normal;
+}
+
+.card-zona-dominada h6 {
+    color: var(--color-texto-gris);
+    font-size: 19px;
+    margin: 12px 0;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: normal;
+}
