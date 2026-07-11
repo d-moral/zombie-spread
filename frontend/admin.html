@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZombieSpread | Administración</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="module" src="js/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="main-nav">
+      <a href="index.html">Inicio</a>
+      <a href="historial.html">Historial</a>
+      <a href="admin.html" aria-current="page">Admin</a>
+    </nav>
+    <h1>Panel de administración</h1>
+  </header>
+
+  <main>
+    <section class="admin-layout" aria-label="Paneles de administración">
+      <aside class="admin-menu bordered-panel">
+        <h2>Entidades</h2>
+        <div id="admin-tabs" class="admin-tabs"></div>
+      </aside>
+
+      <section class="admin-workspace bordered-panel" aria-live="polite">
+        <div class="table-panel__header">
+          <div>
+            <h2 id="admin-entity-title">Entidad</h2>
+            <p id="admin-entity-endpoint" class="muted-text"></p>
+          </div>
+        </div>
+
+        <form id="admin-form" class="admin-form"></form>
+
+        <div class="responsive-table">
+          <table>
+            <thead id="admin-table-head"></thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
