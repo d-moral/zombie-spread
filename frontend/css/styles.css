@@ -4,6 +4,8 @@
    todas las paginas: index.html, ciudad.html, historial.html y admin.html.
    ========================================================================== */
 
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700;800&display=swap");
+
 :root {
   --bg: #020302;
   --surface: #0c120f;
@@ -15,11 +17,17 @@
   --danger: #ff2b2b;
   --danger-dark: #730808;
   --danger-soft: #c12935;
-  --acid: #00d47a;
+  --acid: #39ff14;
   --warning: #f0df43;
   --radius: 28px;
   --shadow-red: 0 0 16px rgba(255, 43, 43, 0.75);
+  --shadow-acid: 0 0 12px rgba(57, 255, 20, 0.55);
   --max-width: 1360px;
+
+  /* ← fuentes nuevas, tomadas de Doc 9 */
+  --font-display: "Space Mono", "Courier New", monospace;
+  --font-condensed: "Bebas Neue", Impact, sans-serif;
+  --font-body: "Inter", Arial, Helvetica, sans-serif;
 }
 
 * {
@@ -217,7 +225,7 @@ main,
   max-width: 620px;
   margin: 0 0 28px;
   color: #e0e0dd;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-body);
   font-size: clamp(1.15rem, 2vw, 2rem);
   letter-spacing: 0.01em;
 }
@@ -341,6 +349,8 @@ main,
 .dashboard__heading h1 {
   margin: 0;
   font-size: clamp(1.7rem, 2.4vw, 2.3rem);
+  font-family: var(--font-condensed);
+  letter-spacing: 0.04em;
 }
 
 .card-grid,
@@ -388,6 +398,7 @@ main,
 .stat-card h3 {
   margin: 0;
   text-transform: uppercase;
+  font-family: var(--font-condensed);
 }
 
 .card p,
@@ -402,6 +413,7 @@ main,
   margin: 20px 0 0;
   font-size: 1.1rem;
   line-height: 1.35;
+  font-family: var(--font-body);
 }
 
 .action-row {
@@ -472,6 +484,410 @@ main,
   box-shadow:
     0 0 0 2px rgba(255, 43, 43, 0.25),
     var(--shadow-red);
+}
+
+.difficulty-card[data-difficulty="facil"] h3 {
+  color: var(--acid);
+}
+.difficulty-card[data-difficulty="normal"] h3 {
+  color: var(--warning);
+}
+.difficulty-card[data-difficulty="dificil"] h3 {
+  color: var(--danger-soft);
+}
+
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 108px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 3px solid #8f2b2b;
+  border-radius: 999px;
+  background: var(--danger-dark);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: #ff4747;
+  background: #9f0b0b;
+  outline: none;
+}
+
+.btn--ghost {
+  background: transparent;
+}
+
+.is-selected {
+  border-color: var(--danger);
+  box-shadow:
+    0 0 0 2px rgba(255, 43, 43, 0.25),
+    var(--shadow-red);
+}
+
+/* ==========================================================================
+   CIUDAD.HTML
+   Dashboard, free zones, dominated zones and attack feedback.
+   ========================================================================== */
+
+.dashboard {
+  margin-top: 100px;
+}
+
+.dashboard__heading {
+  margin-left: 36px;
+}
+
+.dashboard__heading span {
+  color: #fff;
+}
+
+.stats-grid {
+  margin-top: 40px;
+}
+
+.stat-card {
+  min-height: 270px;
+  padding: 54px 36px 34px;
+}
+
+.stat-card h3 {
+  min-height: 85px;
+  font-size: clamp(1.45rem, 2.1vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.stat-card strong {
+  display: block;
+  margin: 24px 0 30px;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 400;
+}
+
+.stat-card strong.is-green {
+  color: var(--acid);
+  text-shadow: var(--shadow-acid);
+}
+.stat-card strong.is-red {
+  color: var(--danger);
+}
+
+.stat-card p {
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.45rem);
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.zones-section {
+  margin-top: 210px;
+}
+
+.section-label {
+  margin-left: 36px;
+  color: var(--danger-soft);
+}
+
+.section-label--safe {
+  color: var(--acid);
+}
+
+.section-label--safe span {
+  color: var(--acid);
+}
+
+.battlefield-panel {
+  min-height: 620px;
+  display: grid;
+  place-items: center;
+  padding: 46px;
+  border-radius: 0 0 10px 10px;
+  background:
+    linear-gradient(rgba(1, 9, 20, 0.45), rgba(1, 9, 20, 0.45)),
+    url("../assets/zombie-blue.jpg") center / cover;
+}
+
+.zone-grid {
+  width: min(760px, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px 34px;
+}
+
+.dominated-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 80px;
+  padding: 0 40px 160px;
+}
+
+.zone-card {
+  min-height: 185px;
+  padding: 34px 36px 24px;
+  background: rgba(12, 18, 15, 0.96);
+}
+
+.zone-card h3 {
+  font-size: clamp(1.45rem, 2vw, 2rem);
+}
+
+.zone-card dl {
+  margin: 26px 0 0;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.zone-card div {
+  display: flex;
+  gap: 6px;
+}
+
+.zone-card dt,
+.zone-card dd {
+  margin: 0;
+}
+
+.zone-card .action-row {
+  margin-top: -4px;
+}
+
+.attack-controls {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.attack-controls label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-family: Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+.attack-controls input,
+.attack-controls select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #050706;
+  color: var(--text);
+}
+
+/* Feedback toast used by ciudad.html after the API attack action. */
+.toast {
+  position: fixed;
+  right: 32px;
+  bottom: 32px;
+  z-index: 10;
+  width: min(420px, calc(100% - 64px));
+  padding: 24px 28px;
+  border: 3px solid var(--danger);
+  border-radius: 20px;
+  background: #060606;
+  box-shadow: var(--shadow-red);
+  font-family: Arial, sans-serif;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   HISTORIAL.HTML + ADMIN.HTML
+   Shared inner-page headings, tables and CRUD panels.
+   ========================================================================== */
+
+.page-heading {
+  max-width: 920px;
+  margin-top: 92px;
+  margin-bottom: 64px;
+}
+
+.page-heading h1 {
+  margin: 0 0 28px;
+  font-size: clamp(3rem, 6vw, 5.4rem);
+}
+
+.page-heading p:not(.eyebrow) {
+  max-width: 760px;
+  color: #ddd;
+  font-family: var(--font-body);
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  line-height: 1.45;
+}
+
+.page-heading code {
+  color: var(--acid);
+}
+
+.table-panel,
+.admin-workspace,
+.admin-menu {
+  padding: 34px;
+}
+
+.table-panel {
+  margin-bottom: 120px;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(12, 18, 15, 0.92);
+}
+
+.table-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.table-panel__header h2,
+.admin-menu h2,
+.admin-form h3 {
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.responsive-table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+th,
+td {
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--danger-soft);
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+td {
+  color: #e8e8e4;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #050505;
+  font-family: "Courier New", monospace;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.badge--success {
+  background: var(--acid);
+}
+
+.badge--danger {
+  background: var(--danger-soft);
+  color: #fff;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 34px;
+  margin-bottom: 120px;
+}
+
+.admin-menu,
+.admin-workspace {
+  border-radius: var(--radius);
+}
+
+.admin-tabs {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.admin-tab {
+  padding: 16px 18px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.admin-form {
+  margin-bottom: 34px;
+  padding: 26px;
+  border: 2px solid var(--line-soft);
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.admin-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0;
+}
+
+.admin-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-family: Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+.admin-form span {
+  text-transform: uppercase;
+}
+
+.admin-form input,
+.admin-form select {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #050706;
+  color: var(--text);
+  font: inherit;
+}
+
+.admin-form input[type="checkbox"] {
+  width: auto;
+  justify-self: start;
+}
+
+.muted-text {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-family: Arial, sans-serif;
+  letter-spacing: 0;
 }
 
 /* ==========================================================================
