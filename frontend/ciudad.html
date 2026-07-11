@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZombieSpread</title>
-    <link rel="stylesheet" href="css/styles-ciudad.css">
-</head>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/ciudad.js" defer></script></head>
 <body>
 
     <!--HEADER -->
@@ -22,44 +22,24 @@
 
     <!-- REGISTRO DE DATOS -->
     <section id="registro">
-    <h2>📖 REGISTRO</h2>
-    <div class="stats">
-        <div class="card-stat">
-            <h3>INFECTADOS ACTIVOS (LIBRES)</h3>
-            <p id="zombies-disponibles">120 Z</p>
-            <span>Zombies listos para atacar o defender territorios.</span>
-        </div>
-        <div class="card-stat">
-            <h3>HORDA MUNDIAL TOTAL</h3>
-            <p id="horda-total">160 Z</p>
-            <span>Infección total: libres + protegiendo</span>
-        </div>
-        <div class="card-stat">
-            <h3>CIVILES TOTALES RESTANTES</h3>
-            <p id="civiles-total">500 H</p>
-            <span>Humanos entre todas las regiones disponibles.</span>
-        </div>
-        <div class="card-stat">
-            <h3>ZONAS LIBRES TOTALES</h3>
-            <p id="zonas-libres">3</p>
-            <span>Regiones no asaltadas efectivamente.</span>
-        </div>
-    </div>
+        <h2>📖 REGISTRO</h2>
+        <div id="stats-list" class="stats-grid" aria-live="polite"></div>
     </section>
 
 
     <!-- ZONAS DE ATAQUE -->
     <section id="zonas-ataque">
         <h2>💀 ZONAS LIBERADAS</h2>
-        <div id="lista-zonas-libres"></div>
+        <div id="free-zones" class="zone-grid" aria-live="polite"></div>
     </section>
 
     <!-- ZONAS DOMINADAS -->
     <section id="zonas-dominadas">
         <h2>🔒 ZONAS DOMINADAS</h2>
-        <div id="lista-zonas-dominadas"></div>
+        <div id="dominated-zones" class="dominated-grid" aria-live="polite"></div>
     </section>
 
-    <script src="js/ciudad.js"></script>
+    <!-- RESULTADO DE ATAQUE -->
+    <aside id="attack-result" class="toast" aria-live="polite" hidden></aside>
 </body>
 </html>

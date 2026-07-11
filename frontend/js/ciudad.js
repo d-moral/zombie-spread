@@ -1,41 +1,65 @@
+import { atacar, getEstadoCiudad } from "./api.js";
+import { escapeAttribute, escapeHtml } from "./html.js";
+
 // Trae el id de la ciudad de la URL
-const params = new URLSearchParams(window.location.search)
-const ciudadId = params.get('id')
+const params = new URLSearchParams(window.location.search);
+let cityId = params.get("ciudad") ?? params.get("id");
+let currentState = null;
 
-async function cargarCiudad() {
-    try {
-        const respuesta = await fetch(`http://localhost:3000/api/ciudades/${ciudadId}/estado`)
-        const data = await respuesta.json()
+const statsList = document.getElementById("stats-list");
+const freeZonesList = document.getElementById("free-zones");
+const dominatedZonesList = document.getElementById("dominated-zones");
+const attackResult = document.getElementById("attack-result");
 
-        // Actualiza los stats de registro
-        document.getElementById('zombies-disponibles').textContent = data.ciudad.zombies_disponibles + ' Z'
-        document.getElementById('civiles-total').textContent = data.ciudad.total_sectores + ' H'
-        document.getElementById('zonas-libres').textContent = data.sectores.filter(s => s.estado === 'libre').length
+async function loadState() {
+  if (!cityId) {
+    statsList.innerHTML = `
+      <article class="stat-card">
+        <h3>Elegí una ciudad para invadir</h3>
+        <p>Entrá desde el inicio y usá el botón “Invadir esta ciudad”.</p>
+        <a class="btn" href="index.html#city-title">Volver a elegir ciudad</a>
+      </article>
+    `;
+    freeZonesList.innerHTML = "";
+    dominatedZonesList.innerHTML = "";
+    return;
+  }
 
-        // Carga las zonas
-        const zonaslibres = document.getElementById('lista-zonas-libres')
-        const zonasDominadas = document.getElementById('lista-zonas-dominadas')
+  currentState = await getEstadoCiudad(cityId);
+  document.title = `ZombieSpread | ${currentState.ciudad.nombre}`;
+  renderStats();
+  renderFreeZones();
+  renderDominatedZones();
+}
 
-        data.sectores.forEach(sector => {
-            const card = `
-                <div class="card-zona">
-                    <h3>${sector.nombre}</h3>
-                    <h5>DIFICULTAD DE ASALTO: ${sector.nivel_resistencia}</h5>
-                    <h6>Defensa: ${sector.zombies_asignados}</h6>
-                    <h6>Población: ${sector.poblacion}</h6>
-                    ${sector.estado === 'libre' ? '<button onclick="atacar(' + sector.id + ')">INVADIR</button>' : ''}
-                </div>
-            `
-            if (sector.estado === 'libre') {
-                zonaslibres.innerHTML += card
-            } else {
-                zonasDominadas.innerHTML += card
-            }
-        })
-
-    } catch (error) {
-        console.error('Error al cargar ciudad:', error)
-    }
+function renderStats() {
+  const { ciudad, resumen } = currentState;
+  const stats = [
+    {
+      title: 'Infectados activos (libres)',
+      value: `${ciudad.zombies_disponibles} Z`,
+      tone: 'is-green',
+      detail: 'Zombies disponibles en el pool de la ciudad.',
+    },
+    {
+      title: 'Horda mundial total',
+      value: `${resumen.zombies_en_hordas + ciudad.zombies_disponibles} Z`,
+      tone: 'is-green',
+      detail: `${resumen.zombies_en_hordas} zombies en hordas + ${ciudad.zombies_disponibles} disponibles.`,
+    },
+    {
+      title: 'Civiles totales restantes',
+      value: `${resumen.civiles_restantes} H`,
+      tone: 'is-red',
+      detail: 'Humanos restantes entre los sectores de esta ciudad.',
+    },
+    {
+      title: 'Zonas libres totales',
+      value: `${resumen.sectores_libres}`,
+      tone: 'is-red',
+      detail: `Estado de ciudad: ${ciudad.estado}.`,
+    },
+  ];
 }
 
 async function atacar(sectorId) {
