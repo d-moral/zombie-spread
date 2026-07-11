@@ -1,132 +1,177 @@
-// ============================================================================
-// services/motor.js — Motor del juego (reglas de negocio)
-// ----------------------------------------------------------------------------
-// Reglas PURAS del juego (sección 4 del plan de desarrollo). No usa variables
-// globales ni accede a la base de datos: cada función recibe los datos que
-// necesita por parámetro y devuelve un resultado. El estado real vive en la
-// base y lo maneja el controlador, que es quien llama a estas funciones.
-// ============================================================================
+// Motor de reglas de negocio de ZombieSpread.
+// No habla con Express ni con PostgreSQL: recibe datos, decide y devuelve cambios.
 
-// Cada sector libre que le queda a los humanos aporta esta fuerza a la
-// contraofensiva (regla 4). Más territorio libre = contraataque más fuerte.
-const FUERZA_POR_SECTOR_LIBRE = 10
+export function calcularBajas(cantidadZombies, victoria) {
+    if (!victoria) return cantidadZombies
 
-/**
- * Regla 1 — Resuelve un ataque comparando la infección de la horda contra la
- * resistencia del sector. Función PURA: no toca la base, solo calcula.
- *
- *   VICTORIA si  nivelInfeccionHorda >= nivelResistenciaSector.
- *   DERROTA  si  es menor.
- *
- * @param {object} datos  { nivelInfeccionHorda, nivelResistenciaSector, cantidadZombies }
- * @returns {object} Desenlace:
- *   { resultado: 'victoria'|'derrota', bajas, nivelResistenciaResultante,
- *     nuevaHordaNivelInfeccion|null }
- */
-export function resolverAtaque({ nivelInfeccionHorda, nivelResistenciaSector, cantidadZombies }) {
-  const victoria = nivelInfeccionHorda >= nivelResistenciaSector
-  const bajas = calcularBajas(cantidadZombies, victoria, nivelInfeccionHorda, nivelResistenciaSector)
-
-  return {
-    resultado: victoria ? 'victoria' : 'derrota',
-    bajas,
-    // En derrota el sector se refuerza (+1); en victoria queda igual.
-    nivelResistenciaResultante: victoria ? nivelResistenciaSector : nivelResistenciaSector + 1,
-    // En victoria se genera una horda nueva con nivel_infeccion = la resistencia
-    // que tenía el sector conquistado (regla 1). En derrota no se genera.
-    nuevaHordaNivelInfeccion: victoria ? nivelResistenciaSector : null,
-  }
+    return Math.max(1, Math.ceil(cantidadZombies * 0.25))
 }
 
-/**
- * Calcula cuántos zombies se pierden en un ataque.
- * En una derrota se pierde toda la fuerza comprometida. En una victoria las
- * bajas son parciales: cuanto más ajustada la pelea (menos margen sobre la
- * resistencia), más caen; siempre cae al menos un 5%.
- *
- * @param {number}  cantidadZombies   Zombies comprometidos en el ataque.
- * @param {boolean} victoria          Si el ataque fue victoria.
- * @param {number}  nivelInfeccion    Nivel de infección de la horda.
- * @param {number}  nivelResistencia  Resistencia del sector objetivo.
- * @returns {number} Zombies dados de baja.
- */
-export function calcularBajas(cantidadZombies, victoria, nivelInfeccion, nivelResistencia) {
-  if (!victoria) return cantidadZombies
+export function debeAplicarContraofensiva(cantidadZombies, totalZombies) {
+    if (totalZombies <= 0) return false
 
-  const margen = nivelInfeccion - nivelResistencia
-  let fraccion = 0.4 - margen * 0.05
-  if (fraccion < 0.05) fraccion = 0.05
-  return Math.round(cantidadZombies * fraccion)
+    return cantidadZombies > totalZombies * 0.8
 }
 
-/**
- * Regla 3 — Restricción de tipo. Un sector solo es atacable si su tipo coincide
- * con el de al menos un sector ya infectado.
- *
- * @param {string}   tipoObjetivo     Tipo del sector que se quiere atacar.
- * @param {string[]} tiposInfectados  Tipos de los sectores ya infectados.
- * @returns {boolean} true si el tipo está habilitado.
- */
-export function tipoPermitido(tipoObjetivo, tiposInfectados) {
-  return tiposInfectados.includes(tipoObjetivo)
-}
-
-/**
- * Regla 4 — Decide si un ataque dispara la contraofensiva: ocurre cuando se
- * comprometió más del 80% de los zombies totales en ese ataque.
- *
- * @param {number} cantidadComprometida  Zombies usados en el ataque.
- * @param {number} zombiesTotales        Fuerza total del jugador.
- * @returns {boolean} true si corresponde contraofensiva.
- */
-export function evaluarContraofensiva(cantidadComprometida, zombiesTotales) {
-  if (zombiesTotales <= 0) return false
-  return cantidadComprometida > zombiesTotales * 0.8
-}
-
-/**
- * Regla 4 — Resuelve la contraofensiva de los supervivientes. Golpea al sector
- * infectado MENOS defendido, con fuerza proporcional a los sectores libres que
- * les quedan a los humanos. Función PURA.
- *
- * @param {object}   datos  { sectoresInfectados, cantidadSectoresLibres }
- * @param {object[]} datos.sectoresInfectados     Sectores infectados ({ id, nombre, zombies_asignados }).
- * @param {number}   datos.cantidadSectoresLibres Cantidad de sectores todavía libres.
- * @returns {object} { hubo, sectorId, sectorNombre, bajas }
- */
-export function aplicarContraofensiva({ sectoresInfectados, cantidadSectoresLibres }) {
-  if (!sectoresInfectados || sectoresInfectados.length === 0) {
-    return { hubo: false, sectorId: null, sectorNombre: null, bajas: 0 }
-  }
-
-  // Sector infectado con menos zombies defendiendo.
-  const objetivo = sectoresInfectados.reduce((a, b) =>
-    b.zombies_asignados < a.zombies_asignados ? b : a
-  )
-
-  const fuerza = cantidadSectoresLibres * FUERZA_POR_SECTOR_LIBRE
-  const bajas = Math.min(fuerza, objetivo.zombies_asignados)
-
-  return { hubo: true, sectorId: objetivo.id, sectorNombre: objetivo.nombre, bajas }
-}
-
-/**
- * Regla 5 — Calcula el estado de la ciudad a partir de sus sectores y hordas.
- *
- *   'conquistada' → todos los sectores están infectados.
- *   'contenida'   → todas las hordas erradicadas y no queda ningún sector infectado.
- *   'en_juego'    → cualquier otro caso.
- *
- * @param {object}   datos  { sectores, hordas }
- * @returns {'conquistada'|'contenida'|'en_juego'}
- */
 export function recalcularEstadoCiudad({ sectores, hordas }) {
-  const todosInfectados = sectores.length > 0 && sectores.every((s) => s.estado === 'infectado')
-  if (todosInfectados) return 'conquistada'
+    const todosInfectados = sectores.length > 0 && sectores.every((sector) => sector.estado === 'infectado')
+    if (todosInfectados) return 'conquistada'
 
-  const hayInfectados = sectores.some((s) => s.estado === 'infectado')
-  const todasErradicadas = hordas.length > 0 && hordas.every((h) => h.estado === 'erradicada')
-  if (todasErradicadas && !hayInfectados) return 'contenida'
+    const hayHordasActivas = hordas.some((horda) => horda.estado === 'activa')
+    const haySectoresInfectados = sectores.some((sector) => sector.estado === 'infectado')
 
-  return 'en_juego'
+    if (!hayHordasActivas && !haySectoresInfectados) return 'contenida'
+
+    return 'en_juego'
+}
+
+function puedeAtacarPorTipo(sectorObjetivo, sectoresInfectados) {
+    return sectoresInfectados.some((sector) => sector.tipo === sectorObjetivo.tipo)
+}
+
+function buscarSectorMenosDefendido(sectores, sectorRecienAtacadoId = null) {
+    const infectados = sectores.filter((sector) => sector.estado === 'infectado' && sector.id !== sectorRecienAtacadoId)
+    if (infectados.length === 0) return null
+
+    return infectados.reduce((menor, sector) => {
+        if (sector.zombies_asignados < menor.zombies_asignados) return sector
+        return menor
+    }, infectados[0])
+}
+
+export function resolverAtaque({ ciudad, horda, sectorObjetivo, sectores, hordas, cantidadZombies }) {
+    if (horda.estado !== 'activa') {
+        return { ok: false, status: 409, error: 'La horda no está activa.' }
+    }
+
+    if (sectorObjetivo.estado === 'infectado') {
+        return { ok: false, status: 409, error: 'El sector objetivo ya está infectado.' }
+    }
+
+    if (!Number.isInteger(cantidadZombies) || cantidadZombies <= 0) {
+        return { ok: false, status: 400, error: 'La cantidad de zombies debe ser un entero mayor a 0.' }
+    }
+
+    if (cantidadZombies > horda.cantidad_zombies) {
+        return { ok: false, status: 400, error: 'La horda no tiene tantos zombies disponibles.' }
+    }
+
+    const sectoresInfectados = sectores.filter((sector) => sector.estado === 'infectado')
+    if (!puedeAtacarPorTipo(sectorObjetivo, sectoresInfectados)) {
+        return {
+            ok: false,
+            status: 409,
+            error: 'Solo se puede atacar un sector del mismo tipo que uno ya infectado.',
+        }
+    }
+
+    const victoria = horda.nivel_infeccion >= sectorObjetivo.nivel_resistencia
+    const bajasZombies = calcularBajas(cantidadZombies, victoria)
+    const zombiesRestantesAtaque = Math.max(0, cantidadZombies - bajasZombies)
+    const zombiesRestantesHorda = horda.cantidad_zombies - cantidadZombies + zombiesRestantesAtaque
+    const nivelResistenciaAlMomento = sectorObjetivo.nivel_resistencia
+    const totalZombies = ciudad.zombies_disponibles + hordas.reduce((total, item) => total + item.cantidad_zombies, 0)
+    const disparaContraofensiva = debeAplicarContraofensiva(cantidadZombies, totalZombies)
+
+    const resultado = {
+        ok: true,
+        resultado: victoria ? 'victoria' : 'derrota',
+        bajasZombies,
+        nivelResistenciaAlMomento,
+        hordaActualizada: {
+            id: horda.id,
+            cantidad_zombies: victoria ? zombiesRestantesHorda : 0,
+            estado: victoria && zombiesRestantesHorda > 0 ? 'activa' : 'erradicada',
+        },
+        sectorActualizado: victoria
+            ? {
+                id: sectorObjetivo.id,
+                estado: 'infectado',
+                poblacion: 0,
+                nivel_resistencia: sectorObjetivo.nivel_resistencia,
+            }
+            : {
+                id: sectorObjetivo.id,
+                estado: sectorObjetivo.estado,
+                poblacion: sectorObjetivo.poblacion,
+                nivel_resistencia: sectorObjetivo.nivel_resistencia + 1,
+            },
+        nuevaHorda: victoria
+            ? {
+                sector_origen_id: sectorObjetivo.id,
+                nombre: `Horda de ${sectorObjetivo.nombre}`,
+                nivel_infeccion: nivelResistenciaAlMomento,
+                cantidad_zombies: sectorObjetivo.poblacion,
+                estado: 'activa',
+            }
+            : null,
+        ataque: {
+            horda_id: horda.id,
+            sector_objetivo_id: sectorObjetivo.id,
+            resultado: victoria ? 'victoria' : 'derrota',
+            bajas_zombies: bajasZombies,
+            nivel_resistencia_al_momento: nivelResistenciaAlMomento,
+            es_contraofensiva: false,
+            notas: victoria ? 'Sector conquistado por la horda.' : 'La horda fue erradicada.',
+        },
+        ciudadActualizada: {
+            id: ciudad.id,
+            zombies_disponibles: ciudad.zombies_disponibles,
+            estado: 'en_juego',
+        },
+        contraofensiva: null,
+    }
+
+    const sectoresLuegoDelAtaque = sectores.map((sector) => {
+        if (sector.id !== sectorObjetivo.id) return sector
+
+        return {
+            ...sector,
+            ...resultado.sectorActualizado,
+        }
+    })
+
+    const hordasLuegoDelAtaque = hordas
+        .map((item) => {
+            if (item.id !== horda.id) return item
+
+            return {
+                ...item,
+                ...resultado.hordaActualizada,
+            }
+        })
+        .concat(resultado.nuevaHorda ? [resultado.nuevaHorda] : [])
+
+    if (disparaContraofensiva) {
+        const objetivoContra = buscarSectorMenosDefendido(sectoresLuegoDelAtaque, sectorObjetivo.id)
+        if (objetivoContra) {
+            const bajasDefensa = Math.min(
+                objetivoContra.zombies_asignados,
+                Math.ceil(sectoresLuegoDelAtaque.filter((sector) => sector.estado === 'libre').length * 5)
+            )
+
+            resultado.contraofensiva = {
+                hubo: bajasDefensa > 0,
+                sector_id: objetivoContra.id,
+                sector_nombre: objetivoContra.nombre,
+                bajas_zombies: bajasDefensa,
+                zombies_asignados: objetivoContra.zombies_asignados - bajasDefensa,
+            }
+        }
+    }
+
+    const sectoresParaEstado = sectoresLuegoDelAtaque.map((sector) => {
+        if (resultado.contraofensiva && sector.id === resultado.contraofensiva.sector_id) {
+            return { ...sector, zombies_asignados: resultado.contraofensiva.zombies_asignados }
+        }
+
+        return sector
+    })
+
+    resultado.ciudadActualizada.estado = recalcularEstadoCiudad({
+        sectores: sectoresParaEstado,
+        hordas: hordasLuegoDelAtaque,
+    })
+
+    return resultado
 }
