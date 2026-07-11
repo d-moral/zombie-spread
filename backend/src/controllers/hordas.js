@@ -1,9 +1,19 @@
 import pool from '../db.js'
 
-// GET → trae todas las hordas
+// GET → trae todas las hordas. Acepta ciudad_id=1 para filtrar por ciudad
 export const getHordas = async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM horda')
+    const { ciudad_id } = req.query
+    const result = ciudad_id
+      ? await pool.query(
+          `SELECT h.*
+           FROM horda h
+           JOIN sector s ON s.id = h.sector_origen_id
+           WHERE s.ciudad_id = $1
+           ORDER BY h.id`,
+          [ciudad_id]
+        )
+      : await pool.query('SELECT * FROM horda ORDER BY id')
     res.json(result.rows)
   } catch (error) {
     res.status(500).json({ error: 'Error al obtener hordas' })
@@ -24,13 +34,19 @@ export const getHorda = async (req, res) => {
   }
 }
 
-// POST → crea una horda nueva
+// POST → crea una horda nueva. estado es opcional, por defecto es 'activa'
 export const createHorda = async (req, res) => {
   try {
-    const { sector_origen_id, nombre, nivel_infeccion, cantidad_zombies } = req.body
+    const {
+      sector_origen_id,
+      nombre,
+      nivel_infeccion,
+      cantidad_zombies,
+      estado = 'activa',
+    } = req.body
     const result = await pool.query(
-      'INSERT INTO horda (sector_origen_id, nombre, nivel_infeccion, cantidad_zombies) VALUES ($1, $2, $3, $4) RETURNING *',
-      [sector_origen_id, nombre, nivel_infeccion, cantidad_zombies]
+      'INSERT INTO horda (sector_origen_id, nombre, nivel_infeccion, cantidad_zombies, estado) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [sector_origen_id, nombre, nivel_infeccion, cantidad_zombies, estado]
     )
     res.status(201).json(result.rows[0])
   } catch (error) {
@@ -38,14 +54,21 @@ export const createHorda = async (req, res) => {
   }
 }
 
-// PUT /:id → edita una horda
+// PUT /:id → edita una horda. Incluye sector_origen_id para poder moverla
 export const updateHorda = async (req, res) => {
   try {
     const { id } = req.params
-    const { nombre, nivel_infeccion, cantidad_zombies, estado } = req.body
+    const { sector_origen_id, nombre, nivel_infeccion, cantidad_zombies, estado } = req.body
     const result = await pool.query(
-      'UPDATE horda SET nombre=$1, nivel_infeccion=$2, cantidad_zombies=$3, estado=$4 WHERE id=$5 RETURNING *',
-      [nombre, nivel_infeccion, cantidad_zombies, estado, id]
+      `UPDATE horda
+       SET sector_origen_id = $1,
+           nombre = $2,
+           nivel_infeccion = $3,
+           cantidad_zombies = $4,
+           estado = $5
+       WHERE id = $6
+       RETURNING *`,
+      [sector_origen_id, nombre, nivel_infeccion, cantidad_zombies, estado, id]
     )
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Horda no encontrada' })
