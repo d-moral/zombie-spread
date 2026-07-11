@@ -1,233 +1,577 @@
-/* ============================================================================
-   styles.css — Tema visual de ZombieSpread
-   Estética: fondo casi negro, acentos rojo sangre, tipografía condensada en
-   mayúsculas. Solo CSS puro (sin frameworks ni fuentes externas).
+/* ==========================================================================
+   SHARED / BASE
+   Variables, reset, header, navigation y componentes reusables usados por
+   todas las paginas: index.html, ciudad.html, historial.html y admin.html.
    ========================================================================== */
 
 :root {
-  --bg:          #0c0d0f;
-  --bg-2:        #141619;
-  --panel:       #16181c;
-  --panel-2:     #1c1f24;
-  --border:      #2a2d34;
-  --rojo:        #e5322e;
-  --rojo-oscuro: #9e1c1a;
-  --texto:       #e8e9ea;
-  --texto-tenue: #9aa0a6;
-  --verde:       #37c26b;
-  --amarillo:    #f2c14e;
+  --bg: #020302;
+  --surface: #0c120f;
+  --surface-strong: #101713;
+  --line: #303331;
+  --line-soft: #202522;
+  --text: #f5f5f0;
+  --muted: #8b8d88;
+  --danger: #ff2b2b;
+  --danger-dark: #730808;
+  --danger-soft: #c12935;
+  --acid: #00d47a;
+  --warning: #f0df43;
+  --radius: 28px;
+  --shadow-red: 0 0 16px rgba(255, 43, 43, 0.75);
+  --max-width: 1360px;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
 
 body {
   margin: 0;
+  overflow-x: hidden;
   background: var(--bg);
-  color: var(--texto);
-  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+  color: var(--text);
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  letter-spacing: 0.02em;
 }
 
-/* ---------- Header / barra superior ---------- */
-.topbar {
-  display: flex;
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 18% 18%,
+      rgba(0, 212, 122, 0.08),
+      transparent 28%
+    ),
+    radial-gradient(circle at 80% 12%, rgba(255, 43, 43, 0.08), transparent 24%);
+  opacity: 0.8;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+main,
+.site-header {
+  width: min(var(--max-width), calc(100% - 72px));
+  margin-inline: auto;
+}
+
+.site-header {
+  min-height: 235px;
+  display: grid;
+  grid-template-columns: minmax(340px, 460px) 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px 28px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-2);
+  gap: 32px;
+  border-bottom: 7px solid #252525;
+  position: relative;
+  z-index: 1;
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  font-size: 18px;
+  gap: 24px;
+  width: fit-content;
 }
 
-.brand .logo {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  background: var(--rojo);
+.brand__icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 4px;
+}
+
+.brand strong {
+  display: block;
+  color: #ff5d65;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  font-style: italic;
+  line-height: 0.85;
+  text-shadow: var(--shadow-red);
+}
+
+.brand small {
+  display: block;
+  margin-top: 10px;
+  color: var(--danger);
+  font-family: "Courier New", monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+}
+
+.team-note {
+  color: var(--muted);
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.85rem, 1.6vw, 1.3rem);
+  letter-spacing: 0.22em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.main-nav {
+  justify-self: end;
+  align-self: start;
+  display: flex;
+  gap: 36px;
+  padding-top: 26px;
+  font-family: Arial, sans-serif;
+  color: #a7a7a7;
+}
+
+.main-nav .is-active {
   color: #fff;
-  border-radius: 6px;
-  font-size: 14px;
+  font-weight: 800;
 }
 
-.topbar nav {
+/* ==========================================================================
+   INDEX.HTML
+   Landing, hero, how-to section, tarjetas city y tarjetas de dificultad.
+   ========================================================================== */
+
+.section-grid,
+.how-to {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.hero {
+  margin-top: 0;
+}
+
+.image-panel {
+  overflow: hidden;
+  margin: 0;
+}
+
+.image-panel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__image {
+  min-height: 570px;
+}
+
+.bordered-panel {
+  border: 4px solid var(--line);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: rgba(0, 0, 0, 0.74);
+}
+
+.hero__copy {
+  min-height: 570px;
   display: flex;
-  gap: 22px;
-  font-size: 13px;
-  letter-spacing: 1px;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(42px, 7vw, 110px);
+}
+
+.eyebrow {
+  margin: -10px 0 72px;
+  color: var(--danger);
+  font-family: "Courier New", monospace;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
-.topbar nav a {
-  color: var(--texto-tenue);
-  text-decoration: none;
-  transition: color 0.15s;
-}
-
-.topbar nav a:hover,
-.topbar nav a.activo { color: var(--rojo); }
-
-/* ---------- Layout general ---------- */
-main {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 40px 28px 80px;
-}
-
-.page-head h1 {
-  font-size: 44px;
-  line-height: 1.05;
-  margin: 0 0 8px;
-  font-weight: 900;
-  letter-spacing: 1px;
+.glow-title {
+  color: #ff666b;
+  font-style: italic;
+  line-height: 0.98;
   text-transform: uppercase;
-  color: var(--rojo);
+  text-shadow: var(--shadow-red);
 }
 
-.page-head p {
-  color: var(--texto-tenue);
+.hero h1 {
+  max-width: 690px;
   margin: 0 0 24px;
-  max-width: 640px;
+  font-size: clamp(3rem, 5.8vw, 5.4rem);
 }
 
-/* ---------- Controles ---------- */
-.controles {
+.hero h1 span {
+  display: block;
+}
+
+.hero__copy p:not(.eyebrow) {
+  max-width: 620px;
+  margin: 0 0 28px;
+  color: #e0e0dd;
+  font-family: Arial, sans-serif;
+  font-size: clamp(1.15rem, 2vw, 2rem);
+  letter-spacing: 0.01em;
+}
+
+.how-to {
+  margin-top: 72px;
+  min-height: 680px;
+  border-radius: var(--radius) 0 var(--radius) var(--radius);
+}
+
+.how-to__steps {
+  padding: clamp(46px, 6vw, 90px);
+}
+
+.section-title {
+  margin: 0 0 48px;
+  font-size: clamp(3rem, 5.2vw, 5rem);
+}
+
+.steps-list {
+  width: min(470px, 100%);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps-list li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 124px;
+  margin-bottom: 88px;
+  padding: 18px;
+  border: 4px solid var(--line);
+  border-radius: 20px;
+  color: #fff;
+  background: #030303;
+  text-align: center;
+  font-size: clamp(1.25rem, 2vw, 1.9rem);
+}
+
+.steps-list li:not(:last-child)::after {
+  content: "▼";
+  position: absolute;
+  bottom: -72px;
+  color: #fff;
+  font-size: 4.4rem;
+  line-height: 1;
+}
+
+.warning-card {
+  position: relative;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.warning-card__content {
+  position: absolute;
+  inset: 22% 12% auto auto;
+  width: min(390px, 75%);
+  padding: 44px;
+  border: 4px solid var(--line);
+  border-radius: 22px;
+  background: #050505;
+  font-family: Arial, sans-serif;
+}
+
+.warning-card__content strong {
+  display: block;
+  margin-bottom: 32px;
+  color: var(--danger);
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-size: 2rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.warning-card__content p {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.selection-block {
+  margin-top: 66px;
+  padding: 0 60px 80px;
+  border-bottom: 3px solid #646464;
+}
+
+.selection-block--difficulty {
+  border-bottom: 0;
+}
+
+.section-pill,
+.section-label,
+.dashboard__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 48px;
+  text-transform: uppercase;
+}
+
+.section-pill {
+  min-width: 360px;
+  padding: 30px 34px;
+  border: 3px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.section-pill span,
+.section-label span,
+.dashboard__heading span {
+  color: var(--danger);
+  font-size: 2.4rem;
+}
+
+.section-pill h2,
+.section-label h2,
+.dashboard__heading h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 2.4vw, 2.3rem);
+}
+
+.card-grid,
+.difficulty-grid,
+.stats-grid {
+  display: grid;
+  gap: 42px;
+}
+
+.card-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.difficulty-grid,
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.difficulty-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card,
+.stat-card,
+.zone-card,
+.difficulty-card {
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.card,
+.difficulty-card {
+  min-height: 220px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 32px 24px;
+}
+
+.card h3,
+.difficulty-card h3,
+.zone-card h3,
+.stat-card h3 {
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.card p,
+.difficulty-card p,
+.zone-card p,
+.stat-card p {
+  color: var(--muted);
+}
+
+.card p,
+.zone-card p {
+  margin: 20px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.action-row {
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 14px;
-  margin-bottom: 24px;
 }
 
-.controles label {
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--texto-tenue);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.difficulty-card {
+  min-height: 380px;
 }
 
-select,
-button {
-  font: inherit;
-  color: var(--texto);
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px 14px;
-  cursor: pointer;
-}
-
-button.primario {
-  background: var(--rojo);
-  border-color: var(--rojo);
+.difficulty-card p {
+  margin: 44px 0 24px;
   color: #fff;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-family: "Courier New", monospace;
+  font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+  line-height: 1.18;
 }
 
-button.primario:hover { background: var(--rojo-oscuro); }
-
-/* ---------- Aviso (banner) ---------- */
-.aviso {
-  border: 1px solid var(--amarillo);
-  background: rgba(242, 193, 78, 0.08);
-  color: var(--amarillo);
-  padding: 12px 16px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  font-size: 14px;
+.difficulty-card[data-difficulty="facil"] h3 {
+  color: var(--acid);
+}
+.difficulty-card[data-difficulty="normal"] h3 {
+  color: var(--warning);
+}
+.difficulty-card[data-difficulty="dificil"] h3 {
+  color: var(--danger-soft);
 }
 
-.aviso[hidden] { display: none; }
-
-/* ---------- Tabla ---------- */
-.tabla-wrap {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow-x: auto;
-  background: var(--panel);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-thead th {
-  text-align: left;
-  padding: 14px 16px;
-  background: var(--panel-2);
-  color: var(--texto-tenue);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-size: 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-tbody td {
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:hover { background: var(--panel-2); }
-
-.vacio {
-  padding: 40px 16px;
-  text-align: center;
-  color: var(--texto-tenue);
-}
-
-/* ---------- Badges de resultado ---------- */
-.badge {
-  display: inline-block;
-  padding: 3px 10px;
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 108px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 3px solid #8f2b2b;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
+  background: var(--danger-dark);
+  color: #fff;
+  cursor: pointer;
+  font-family: "Courier New", monospace;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
 }
 
-.badge.victoria { background: rgba(55, 194, 107, 0.15); color: var(--verde); }
-.badge.derrota  { background: rgba(229, 50, 46, 0.15);  color: var(--rojo); }
-.badge.contra   { background: rgba(242, 193, 78, 0.15); color: var(--amarillo); }
+.btn:hover,
+.btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: #ff4747;
+  background: #9f0b0b;
+  outline: none;
+}
 
-/* ---------- Responsive ---------- */
-@media (max-width: 640px) {
-  .topbar { flex-wrap: wrap; gap: 10px 16px; padding: 14px 16px; }
-  .topbar nav { gap: 16px; flex-wrap: wrap; }
-  .page-head h1 { font-size: 32px; }
-  main { padding: 28px 16px 60px; }
-  thead { display: none; }
-  table, tbody, tr, td { display: block; width: 100%; }
-  tbody tr {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin-bottom: 12px;
+.btn--ghost {
+  background: transparent;
+}
+
+.is-selected {
+  border-color: var(--danger);
+  box-shadow:
+    0 0 0 2px rgba(255, 43, 43, 0.25),
+    var(--shadow-red);
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   Compartido por todas las páginas.
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+  main,
+  .site-header {
+    width: min(100% - 36px, var(--max-width));
   }
-  tbody td { border: none; padding: 8px 14px; }
-  tbody td::before {
-    content: attr(data-label);
-    display: block;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--texto-tenue);
+
+  .site-header {
+    min-height: 180px;
+    grid-template-columns: 1fr;
+    align-items: start;
+    padding-block: 28px;
+  }
+
+  .team-note {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .main-nav {
+    justify-self: start;
+    padding-top: 0;
+  }
+
+  .section-grid,
+  .how-to {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__image,
+  .hero__copy,
+  .how-to {
+    min-height: auto;
+  }
+
+  .warning-card {
+    min-height: 520px;
+  }
+
+  .card-grid,
+  .difficulty-grid,
+  .stats-grid,
+  .dominated-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .brand {
+    gap: 14px;
+  }
+
+  .brand__icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .hero__copy,
+  .how-to__steps,
+  .selection-block,
+  .battlefield-panel {
+    padding-inline: 22px;
+  }
+
+  .card-grid,
+  .difficulty-grid,
+  .stats-grid,
+  .zone-grid,
+  .dominated-grid,
+  .admin-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .table-panel__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .section-pill {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .warning-card__content {
+    inset: auto 20px 20px;
+    width: auto;
+    padding: 26px;
+  }
+
+  .zones-section {
+    margin-top: 100px;
   }
 }
