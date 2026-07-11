@@ -1,10 +1,10 @@
 /* ==========================================================================
    SHARED / BASE
-   Variables, reset, header, navigation and reusable components used by all
-   pages: index.html, ciudad.html, historial.html and admin.html.
+   Variables, reset, header, navigation y componentes reusables usados por
+   todas las paginas: index.html, ciudad.html, historial.html y admin.html.
    ========================================================================== */
 
-   @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700;800&display=swap");
 
 :root {
   --bg: #020302;
@@ -17,11 +17,11 @@
   --danger: #ff2b2b;
   --danger-dark: #730808;
   --danger-soft: #c12935;
-  --acid: #39ff14;              
+  --acid: #39ff14;
   --warning: #f0df43;
   --radius: 28px;
   --shadow-red: 0 0 16px rgba(255, 43, 43, 0.75);
-  --shadow-acid: 0 0 12px rgba(57, 255, 20, 0.55); 
+  --shadow-acid: 0 0 12px rgba(57, 255, 20, 0.55);
   --max-width: 1360px;
 
   /* ← fuentes nuevas, tomadas de Doc 9 */
@@ -151,7 +151,7 @@ main,
 
 /* ==========================================================================
    INDEX.HTML
-   Landing, hero, how-to section, city cards and difficulty cards.
+   Landing, hero, how-to section, tarjetas city y tarjetas de dificultad.
    ========================================================================== */
 
 .section-grid,
@@ -433,6 +433,57 @@ main,
   font-family: "Courier New", monospace;
   font-size: clamp(1.15rem, 1.8vw, 1.55rem);
   line-height: 1.18;
+}
+
+.difficulty-card[data-difficulty="facil"] h3 {
+  color: var(--acid);
+}
+.difficulty-card[data-difficulty="normal"] h3 {
+  color: var(--warning);
+}
+.difficulty-card[data-difficulty="dificil"] h3 {
+  color: var(--danger-soft);
+}
+
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 108px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 3px solid #8f2b2b;
+  border-radius: 999px;
+  background: var(--danger-dark);
+  color: #fff;
+  cursor: pointer;
+  font-family: "Courier New", monospace;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: #ff4747;
+  background: #9f0b0b;
+  outline: none;
+}
+
+.btn--ghost {
+  background: transparent;
+}
+
+.is-selected {
+  border-color: var(--danger);
+  box-shadow:
+    0 0 0 2px rgba(255, 43, 43, 0.25),
+    var(--shadow-red);
 }
 
 .difficulty-card[data-difficulty="facil"] h3 {
@@ -841,7 +892,7 @@ td {
 
 /* ==========================================================================
    RESPONSIVE
-   Shared breakpoints for all frontend pages.
+   Compartido por todas las páginas.
    ========================================================================== */
 
 @media (max-width: 1100px) {

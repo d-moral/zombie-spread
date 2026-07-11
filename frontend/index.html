@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZombieSpread | Inicio</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/index.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="ZombieSpread inicio">
+        <img src="assets/app-icon.png" alt="" class="brand__icon" />
+        <span>
+          <strong>ZOMBIESPREAD</strong>
+          <small>SIMULADOR TÁCTICO</small>
+        </span>
+      </a>
+
+      <p class="team-note">TRABAJO GRUPAL · EQUIPO DINAMO</p>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a class="is-active" href="index.html">Index</a>
+        <a href="#city-title">Ciudad</a>
+        <a href="historial.html">Historial</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero section-grid" aria-labelledby="hero-title">
+        <figure class="hero__image image-panel">
+          <img
+            src="assets/zombie-hero.jpg"
+            alt="Horda zombie avanzando por una ciudad oscura"
+          />
+        </figure>
+
+        <div class="hero__copy bordered-panel">
+          <h1 id="hero-title" class="glow-title">
+            El virus comenzó. <span>Tú lo controlas</span>
+          </h1>
+          <p class="eyebrow">ZombieSpread</p>
+          <p>
+            Ha ocurrido una catástrofe y en el caos, tú controlas las mareas de
+            zombies.
+          </p>
+          <p>
+            Debes atacar a los humanos con las hordas zombies. Asegura y protege
+            los barrios conquistados. No dejes a ningún humano vivo y
+            contágialos.
+          </p>
+        </div>
+      </section>
+
+      <section class="how-to bordered-panel" aria-labelledby="how-to-title">
+        <div class="how-to__steps">
+          <h2 id="how-to-title" class="section-title glow-title">Cómo jugar</h2>
+          <ol class="steps-list">
+            <li>Elige qué región atacar</li>
+            <li>Conquistar</li>
+            <li>Defender zonas dominadas</li>
+          </ol>
+        </div>
+
+        <aside class="warning-card image-panel">
+          <img
+            src="assets/city-ruins.jpg"
+            alt="Ciudad destruida entre edificios abandonados"
+          />
+          <div class="warning-card__content">
+            <strong>⚠️ Cuidado ⚠️</strong>
+            <p>
+              Si la cantidad de zombies atacando es mayor al 80% de los zombies
+              totales, los civiles lanzarán un contraataque a una de tus zonas
+              infectadas desprotegidas.
+            </p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="selection-block" aria-labelledby="city-title">
+        <div class="section-pill">
+          <span aria-hidden="true">📍</span>
+          <h2 id="city-title">Elige tu ciudad</h2>
+        </div>
+
+        <div id="city-list" class="card-grid" aria-live="polite"></div>
+      </section>
+    </main>
+  </body>
+</html>
