@@ -160,28 +160,37 @@ export async function deleteAtaque(id) {
   return res.json()
 }
 
+// ─── GENÉRICAS (para admin.js) ───────────────────────────────────────────────
+
+async function request(path, options = {}) {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...(options.headers ?? {}) },
+    ...options,
+  })
+  const text = await res.text()
+  const data = text ? JSON.parse(text) : null
+  if (!res.ok) throw new Error(data?.error ?? 'Error de API')
+  return data
+}
+
+// Lista todos los registros de un endpoint
 export function listResource(endpoint) {
-  return request(endpoint);
+  return request(endpoint)
 }
 
+// Crea un registro nuevo
 export function createResource(endpoint, payload) {
-  return request(endpoint, {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
+  return request(endpoint, { method: 'POST', body: JSON.stringify(payload) })
 }
 
+// Edita un registro por ID
 export function updateResource(endpoint, id, payload) {
-  return request(`${endpoint}/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
+  return request(`${endpoint}/${id}`, { method: 'PUT', body: JSON.stringify(payload) })
 }
 
+// Elimina un registro por ID
 export function deleteResource(endpoint, id) {
-  return request(`${endpoint}/${id}`, {
-    method: "DELETE",
-  });
+  return request(`${endpoint}/${id}`, { method: 'DELETE' })
 }
 
 // ─── JUEGO ──────────────────────────────────────────────
