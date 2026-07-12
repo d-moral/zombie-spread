@@ -160,6 +160,30 @@ export async function deleteAtaque(id) {
   return res.json()
 }
 
+export function listResource(endpoint) {
+  return request(endpoint);
+}
+
+export function createResource(endpoint, payload) {
+  return request(endpoint, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateResource(endpoint, id, payload) {
+  return request(`${endpoint}/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteResource(endpoint, id) {
+  return request(`${endpoint}/${id}`, {
+    method: "DELETE",
+  });
+}
+
 // ─── JUEGO ──────────────────────────────────────────────
 
 // Devuelve ciudad + sectores + hordas para pintar el mapa
