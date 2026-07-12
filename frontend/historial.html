@@ -1,60 +1,63 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ZombieSpread — Historial de ataques</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZombieSpread | Historial</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/historial.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="logo">⬡</span> ZombieSpread</div>
-    <nav>
-      <a href="index.html">Inicio</a>
-      <a href="ciudad.html">Ciudad</a>
-      <a href="historial.html" class="activo">Historial</a>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="ZombieSpread inicio">
+      <img src="assets/app-icon.png" alt="" class="brand__icon">
+      <span>
+        <strong>ZOMBIESPREAD</strong>
+        <small>SIMULADOR TÁCTICO</small>
+      </span>
+    </a>
+
+    <p class="team-note">TRABAJO GRUPAL REALIZADO POR ...</p>
+
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="index.html">Index</a>
+      <a href="index.html#city-title">Ciudad</a>
+      <a class="is-active" href="historial.html">Historial</a>
+      <a href="admin.html">Admin</a>
     </nav>
   </header>
 
   <main>
-    <section class="page-head">
-      <h1>Historial de ataques</h1>
-      <p>Registro de cada ofensiva lanzada sobre la ciudad: victorias, derrotas y
-         contraofensivas de los supervivientes.</p>
+    <section class="page-heading" aria-labelledby="history-title">
+      <p class="eyebrow">Registro de ataques</p>
+      <h1 id="history-title" class="glow-title">Historial de la infección</h1>
+      <p>Resumen de ataques realizados, cargado desde la API y la tabla <code>ataque</code>.</p>
+    </section>
 
-      <div class="controles">
-        <label>
-          Ciudad
-          <select id="filtro-ciudad">
-            <option value="todas">Todas</option>
-          </select>
-        </label>
-        <button id="recargar" class="primario">Recargar</button>
+    <section class="table-panel" aria-labelledby="history-table-title">
+      <div class="table-panel__header">
+        <h2 id="history-table-title">Ataques registrados</h2>
+        <a class="btn" href="index.html#city-title">Elegir ciudad</a>
+      </div>
+
+      <div class="responsive-table">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ciudad</th>
+              <th>Horda</th>
+              <th>Objetivo</th>
+              <th>Resultado</th>
+              <th>Bajas</th>
+              <th>Contraofensiva</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
       </div>
     </section>
-
-    <div id="aviso" class="aviso" hidden></div>
-
-    <section class="tabla-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Horda</th>
-            <th>Sector objetivo</th>
-            <th>Resultado</th>
-            <th>Bajas</th>
-            <th>Resistencia</th>
-            <th>Tipo</th>
-          </tr>
-        </thead>
-        <tbody id="cuerpo-tabla">
-          <tr><td colspan="7" class="vacio">Cargando ataques…</td></tr>
-        </tbody>
-      </table>
-    </section>
   </main>
-
-  <script src="js/historial.js"></script>
 </body>
 </html>
