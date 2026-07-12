@@ -616,7 +616,7 @@ main,
   border-radius: 0 0 10px 10px;
   background:
     linear-gradient(rgba(1, 9, 20, 0.45), rgba(1, 9, 20, 0.45)),
-    url("../assets/zombie-blue.jpg") center / cover;
+    url("../img/zombie-blue.jpg") center / cover;
 }
 
 .zone-grid {
