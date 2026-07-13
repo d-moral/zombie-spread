@@ -202,7 +202,7 @@ export async function getEstadoCiudad(id) {
 }
 
 // Lanza un ataque. data = { hordaId, sectorObjetivoId, cantidadZombies }
-export async function atacar(id, data) {
+export async function atacarCiudad(id, data) {
   const res = await fetch(`${BASE_URL}/ciudades/${id}/atacar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
