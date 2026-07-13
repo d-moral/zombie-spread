@@ -208,7 +208,14 @@ export async function atacarCiudad(id, data) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   })
-  return res.json()
+
+  const body = await res.json()
+
+  if (!res.ok) {
+    throw new Error(body.error ?? 'Error al atacar la ciudad')
+  }
+
+  return body
 }
 
 // Redistribuye zombies entre sectores infectados. data = { distribuciones: [{ sectorId, cantidad }] }

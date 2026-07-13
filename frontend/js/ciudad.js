@@ -120,12 +120,18 @@ freeZonesList.addEventListener("submit", async (event) => {
   const cantidadZombies = Number(formData.get("cantidadZombies"));
   const sectorObjetivoId = Number(form.dataset.attackZone);
 
+  if (!hordaId) {
+    showToast("No hay hordas activas para atacar");
+    return;
+
+  }
   try {
     const result = await atacarCiudad(cityId, {
       hordaId,
       sectorObjetivoId,
       cantidadZombies,
     });
+
     const contraMessage = result.contraofensiva?.hubo
       ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores.`
       : "";

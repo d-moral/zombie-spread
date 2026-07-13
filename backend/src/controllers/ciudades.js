@@ -105,6 +105,10 @@ export const createCiudad = async (req, res) => {
 export const atacarCiudad = async (req, res) => {
     const ciudadId = Number(req.params.id)
     const { hordaId, sectorObjetivoId, cantidadZombies } = req.body
+
+    if (!hordaId) {
+    return res.status(400).json({ error: 'No hay hordas activas para atacar' })
+}
     const client = await pool.connect()
 
     try {
