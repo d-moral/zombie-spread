@@ -1,4 +1,4 @@
-import { atacar, getEstadoCiudad } from "./api.js";
+import { atacarCiudad, getEstadoCiudad } from "./api.js";
 import { escapeAttribute, escapeHtml } from "./html.js";
 
 // Trae el id de la ciudad de la URL
