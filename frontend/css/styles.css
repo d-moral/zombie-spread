@@ -518,6 +518,17 @@ main,
     background 160ms ease;
 }
 
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn:disabled:hover {
+  background: var(--danger-dark);
+  border-color: #8f2b2b;
+}
+
 .btn:hover,
 .btn:focus-visible {
   transform: translateY(-2px);

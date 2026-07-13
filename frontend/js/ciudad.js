@@ -82,33 +82,50 @@ function hordeOptions() {
 // Renderiza sectores libres. Cada ataque se envía al backend; el frontend no
 // decide victoria/derrota.
 function renderFreeZones() {
-  const freeZones = currentState.sectores.filter((sector) => sector.estado === 'libre');
+  const freeZones = currentState.sectores.filter(
+    (sector) => sector.estado === "libre"
+  );
 
   if (freeZones.length === 0) {
-    freeZonesList.innerHTML = '<p class="muted-text">No quedan zonas libres. La ciudad fue conquistada.</p>';
+    freeZonesList.innerHTML =
+      '<p class="muted-text">No quedan zonas libres. La ciudad fue conquistada.</p>';
     return;
   }
+
+  const hasActiveHordes = activeHordes().length > 0;
 
   freeZonesList.innerHTML = freeZones
     .map((zone) => `
       <article class="zone-card">
         <h3>${escapeHtml(zone.nombre)}</h3>
         ${zoneDetails(zone)}
+
         <form class="attack-controls" data-attack-zone="${escapeAttribute(zone.id)}">
           <label>
             <span>Horda</span>
             <select name="hordaId">${hordeOptions()}</select>
           </label>
+
           <label>
             <span>Zombies</span>
             <input name="cantidadZombies" type="number" min="1" step="1" value="5">
           </label>
-          <button class="btn" type="submit">Invadir</button>
+
+          ${
+            !hasActiveHordes
+              ? '<p class="muted-text">No hay hordas activas para atacar.</p>'
+              : ""
+          }
+
+          <button class="btn" type="submit" ${hasActiveHordes ? "" : "disabled"}>
+            Invadir
+          </button>
         </form>
       </article>
     `)
-    .join('');
+    .join("");
 }
+
 
 freeZonesList.addEventListener("submit", async (event) => {
   const form = event.target.closest("[data-attack-zone]");
