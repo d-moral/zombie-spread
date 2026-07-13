@@ -3,43 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZombieSpread</title>
+    <title>ZombieSpread | Ciudad</title>
     <link rel="stylesheet" href="css/styles.css" />
     <script type="module" src="js/ciudad.js" defer></script></head>
 <body>
 
     <!--HEADER -->
-    <header>
-        <div class="header-logo">
-            <img src="img/logo.png" alt="logo">
-            <div>
-                <h1>ZOMBIESPREAD</h1>
-                <h3>SIMULADOR TÁCTICO</h3>
-            </div>
-        </div>
-        <p>TRABAJO GRUPAL REALIZADO POR EL EQUIPO DINAMO</p>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="ZombieSpread inicio">
+            <img src="img/app-icon.png" alt="" class="brand__icon">
+            <span>
+                <strong>ZOMBIESPREAD</strong>
+                <small>SIMULADOR TÁCTICO</small>
+            </span>
+        </a>
+
+        <p class="team-note">TRABAJO GRUPAL · EQUIPO DINAMO</p>
+    
+        <nav class="main-nav" aria-label="Navegación principal">
+            <a href="index.html">Index</a>
+            <a class="is-active" href="index.html#city-title">Ciudad</a>
+            <a href="historial.html">Historial</a>
+            <a href="admin.html">Admin</a>
+        </nav>
     </header>
 
-    <!-- REGISTRO DE DATOS -->
-    <section id="registro">
-        <h2>📖 REGISTRO</h2>
-        <div id="stats-list" class="stats-grid" aria-live="polite"></div>
-    </section>
+    <main>
+    <!-- ciudad.html / Registro: resumen de la partida seleccionada.
+         Se llena desde GET /api/ciudades/:id/estado. -->
+        <section class="dashboard" aria-labelledby="dashboard-title">
+            <div class="dashboard__heading">
+                <span aria-hidden="true">▣</span>
+                <h1 id="dashboard-title">Registro</h1>
+            </div>
 
+            <div id="stats-list" class="stats-grid" aria-live="polite"></div>
+        </section>
 
-    <!-- ZONAS DE ATAQUE -->
-    <section id="zonas-ataque">
-        <h2>💀 ZONAS LIBERADAS</h2>
-        <div id="free-zones" class="zone-grid" aria-live="polite"></div>
-    </section>
+        <!-- ciudad.html / Zonas libres: sectores todavía no conquistados.
+            El botón Invadir llama a POST /api/ciudades/:id/atacar. -->
+        <section class="zones-section" aria-labelledby="free-zones-title">
+            <div class="section-label section-label--danger">
+                <span aria-hidden="true">💀</span>
+                <h2 id="free-zones-title">Zonas libres</h2>
+            </div>
 
-    <!-- ZONAS DOMINADAS -->
-    <section id="zonas-dominadas">
-        <h2>🔒 ZONAS DOMINADAS</h2>
-        <div id="dominated-zones" class="dominated-grid" aria-live="polite"></div>
-    </section>
+            <div class="battlefield-panel image-panel">
+                <div id="free-zones" class="zone-grid" aria-live="polite"></div>
+            </div>
+        </section>
 
-    <!-- RESULTADO DE ATAQUE -->
-    <aside id="attack-result" class="toast" aria-live="polite" hidden></aside>
+        <!-- ciudad.html / Zonas dominadas: sectores infectados/conquistados.
+            En integración real debería renderizar sectores con estado infectado. -->
+        <section class="zones-section" aria-labelledby="dominated-zones-title">
+            <div class="section-label section-label--safe">
+                <span aria-hidden="true">🔒</span>
+                <h2 id="dominated-zones-title">Zonas dominadas</h2>
+            </div>
+
+            <div id="dominated-zones" class="dominated-grid" aria-live="polite"></div>
+        </section>
+
+        <!-- ciudad.html / Feedback temporal del resultado devuelto por la API. -->
+        <aside id="attack-result" class="toast" aria-live="polite" hidden></aside>
+    </main>
 </body>
 </html>
