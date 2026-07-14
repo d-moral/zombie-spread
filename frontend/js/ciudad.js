@@ -11,6 +11,42 @@ const freeZonesList = document.getElementById("free-zones");
 const dominatedZonesList = document.getElementById("dominated-zones");
 const attackResult = document.getElementById("attack-result");
 
+// ─── Formateo de texto para mostrar ───────────────────────────────────────────
+const etiquetasOpciones = {
+  en_juego:    'En juego',
+  conquistada: 'Conquistada',
+  contenida:   'Contenida',
+  residencial: 'Residencial',
+  industrial:  'Industrial',
+  militar:     'Militar',
+  sanitario:   'Sanitario',
+  comercial:   'Comercial',
+  libre:       'Libre',
+  infectado:   'Infectado',
+  erradicado:  'Erradicado',
+};
+
+function formatOption(value) {
+  return etiquetasOpciones[value] ?? value;
+}
+
+const tipoIcons = {
+  residencial: '🏠',
+  industrial:  '🏭',
+  militar:     '🪖',
+  sanitario:   '🏥',
+  comercial:   '🏬',
+};
+
+function tipoIcon(tipo) {
+  return tipoIcons[tipo] ?? '📦';
+}
+
+function resistanceBar(level) {
+  const capped = Math.max(0, Math.min(5, Number(level) || 0));
+  return '●'.repeat(capped) + '○'.repeat(5 - capped);
+}
+
 function showToast(message) {
   attackResult.hidden = false;
   attackResult.textContent = message;
@@ -24,13 +60,36 @@ function activeHordes() {
   return currentState.hordas.filter((horda) => horda.estado === 'activa' && horda.cantidad_zombies > 0);
 }
 
+function zoneHeader(zone) {
+  return `
+    <div class="zone-card__header">
+      <span class="zone-card__icon" aria-hidden="true">${tipoIcon(zone.tipo)}</span>
+      <h3>${escapeHtml(zone.nombre)}</h3>
+    </div>
+    <span class="zone-card__badge">${escapeHtml(formatOption(zone.tipo))}</span>
+  `;
+}
+
+function zoneDetails(zone) {
+  return `
+    <dl>
+      <div><dt>Defensa:</dt><dd>${escapeHtml(zone.zombies_asignados)}</dd></div>
+      <div><dt>Población:</dt><dd>${escapeHtml(zone.poblacion)}</dd></div>
+    </dl>
+    <p class="zone-card__resistance">
+      <span>Dificultad de asalto</span>
+      <span class="zone-card__resistance-bar" aria-hidden="true">${resistanceBar(zone.nivel_resistencia)}</span>
+    </p>
+  `;
+}
+
 function renderDominatedZones() {
   const dominatedZones = currentState.sectores.filter((sector) => sector.estado === 'infectado');
 
   dominatedZonesList.innerHTML = dominatedZones
     .map((zone) => `
       <article class="zone-card">
-        <h3>${escapeHtml(zone.nombre)}</h3>
+        ${zoneHeader(zone)}
         ${zoneDetails(zone)}
       </article>
     `)
@@ -58,17 +117,6 @@ async function loadState() {
   renderDominatedZones();
 }
 
-function zoneDetails(zone) {
-  return `
-    <dl>
-      <div><dt>Tipo:</dt><dd>${escapeHtml(zone.tipo)}</dd></div>
-      <div><dt>Dificultad de asalto:</dt><dd>${escapeHtml(zone.nivel_resistencia)}</dd></div>
-      <div><dt>Defensa:</dt><dd>${escapeHtml(zone.zombies_asignados)}</dd></div>
-      <div><dt>Población:</dt><dd>${escapeHtml(zone.poblacion)}</dd></div>
-    </dl>
-  `;
-}
-
 function hordeOptions() {
   const hordes = activeHordes();
   if (hordes.length === 0) return '<option value="">Sin hordas activas</option>';
@@ -77,7 +125,6 @@ function hordeOptions() {
     .map((horda) => `<option value="${escapeAttribute(horda.id)}">${escapeHtml(horda.nombre)} (${escapeHtml(horda.cantidad_zombies)}Z, nivel ${escapeHtml(horda.nivel_infeccion)})</option>`)
     .join('');
 }
-
 
 // Renderiza sectores libres. Cada ataque se envía al backend; el frontend no
 // decide victoria/derrota.
@@ -97,7 +144,7 @@ function renderFreeZones() {
   freeZonesList.innerHTML = freeZones
     .map((zone) => `
       <article class="zone-card">
-        <h3>${escapeHtml(zone.nombre)}</h3>
+        ${zoneHeader(zone)}
         ${zoneDetails(zone)}
 
         <form class="attack-controls" data-attack-zone="${escapeAttribute(zone.id)}">
@@ -125,7 +172,6 @@ function renderFreeZones() {
     `)
     .join("");
 }
-
 
 freeZonesList.addEventListener("submit", async (event) => {
   const form = event.target.closest("[data-attack-zone]");
@@ -168,34 +214,39 @@ function renderStats() {
   const { ciudad, resumen } = currentState;
   const stats = [
     {
+      icon: '🧟',
       title: 'Infectados activos (libres)',
       value: `${ciudad.zombies_disponibles} Z`,
       tone: 'is-green',
       detail: 'Zombies disponibles en el pool de la ciudad.',
     },
     {
+      icon: '🌍',
       title: 'Horda mundial total',
       value: `${resumen.zombies_en_hordas + ciudad.zombies_disponibles} Z`,
       tone: 'is-green',
       detail: `${resumen.zombies_en_hordas} zombies en hordas + ${ciudad.zombies_disponibles} disponibles.`,
     },
     {
+      icon: '👥',
       title: 'Civiles totales restantes',
       value: `${resumen.civiles_restantes} H`,
       tone: 'is-red',
       detail: 'Humanos restantes entre los sectores de esta ciudad.',
     },
     {
+      icon: '📍',
       title: 'Zonas libres totales',
       value: `${resumen.sectores_libres}`,
       tone: 'is-red',
-      detail: `Estado de ciudad: ${ciudad.estado}.`,
+      detail: `Estado de ciudad: ${formatOption(ciudad.estado)}.`,
     },
   ];
 
   statsList.innerHTML = stats
     .map((stat) => `
-      <article class="stat-card">
+      <article class="stat-card" data-tone="${escapeAttribute(stat.tone)}">
+        <span class="stat-card__icon" aria-hidden="true">${stat.icon}</span>
         <h3>${escapeHtml(stat.title)}</h3>
         <strong class="${escapeAttribute(stat.tone)}">${escapeHtml(stat.value)}</strong>
         <p>${escapeHtml(stat.detail)}</p>

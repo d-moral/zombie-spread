@@ -3,6 +3,19 @@ import { escapeAttribute, escapeHtml } from './html.js';
 
 const cityList = document.querySelector('#city-list');
 
+const etiquetasOpciones = {
+  en_juego:    'En juego',
+  conquistada: 'Conquistada',
+  contenida:   'Contenida',
+  facil:       'Fácil',
+  media:       'Media',
+  dificil:     'Difícil',
+};
+
+function formatOption(value) {
+  return etiquetasOpciones[value] ?? value;
+}
+
 function buildCityUrl(cityId) {
   const params = new URLSearchParams({ ciudad: cityId });
   return `ciudad.html?${params.toString()}`;
@@ -19,11 +32,11 @@ function renderCities(cities) {
       <article class="card" data-city-id="${escapeAttribute(city.id)}">
         <div>
           <h3>${escapeHtml(city.nombre)}</h3>
-          <p>
-            Estado: ${escapeHtml(city.estado)}<br>
-            Dificultad definida por la ciudad: ${escapeHtml(city.dificultad_global)}<br>
-            Zombies disponibles: ${escapeHtml(city.zombies_disponibles)}
-          </p>
+          <dl class="card__meta">
+            <div><dt>Estado:</dt><dd>${escapeHtml(formatOption(city.estado))}</dd></div>
+            <div><dt>Dificultad:</dt><dd>${escapeHtml(formatOption(city.dificultad_global))}</dd></div>
+            <div><dt>Zombies disponibles:</dt><dd>${escapeHtml(city.zombies_disponibles)}</dd></div>
+          </dl>
         </div>
         <div class="action-row">
           <a class="btn" href="${escapeAttribute(buildCityUrl(city.id))}">Invadir esta ciudad</a>
