@@ -86,13 +86,46 @@ function renderTabs() {
     .join('')
 }
 
+// ─── Formateo de texto para mostrar ───────────────────────────────────────────
+const etiquetasOpciones = {
+  en_juego:     'En juego',
+  conquistada:  'Conquistada',
+  contenida:    'Contenida',
+  facil:        'Fácil',
+  media:        'Media',
+  dificil:      'Difícil',
+  residencial:  'Residencial',
+  industrial:   'Industrial',
+  militar:      'Militar',
+  sanitario:    'Sanitario',
+  comercial:    'Comercial',
+  libre:        'Libre',
+  infectado:    'Infectado',
+  erradicado:   'Erradicado',
+  activa:       'Activa',
+  erradicada:   'Erradicada',
+  victoria:     'Victoria',
+  derrota:      'Derrota',
+}
+
+function formatOption(value) {
+  return etiquetasOpciones[value] ?? value
+}
+
+function formatCellValue(value) {
+  if (typeof value === 'string' && etiquetasOpciones[value]) {
+    return formatOption(value)
+  }
+  return value ?? ''
+}
+
 // ─── Input por tipo de campo ──────────────────────────────────────────────────
 function inputForField(field, row = {}) {
   const value = row[field.key] ?? ''
 
   if (field.type === 'select') {
     const options = field.options
-      .map((opt) => `<option value="${escapeAttribute(opt)}" ${value === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`)
+      .map((opt) => `<option value="${escapeAttribute(opt)}" ${value === opt ? 'selected' : ''}>${escapeHtml(formatOption(opt))}</option>`)
       .join('')
     return `<select name="${escapeAttribute(field.key)}">${options}</select>`
   }
@@ -110,9 +143,26 @@ function inputForField(field, row = {}) {
 
 // ─── Formulario ───────────────────────────────────────────────────────────────
 function renderForm(config, row = {}) {
+  const singular = {
+    'Ciudades': 'Ciudad',
+    'Sectores': 'Sector',
+    'Hordas':   'Horda',
+    'Ataques':  'Ataque',
+  }
+
+  const genero = {
+    'Ciudades': 'f',
+    'Sectores': 'm',
+    'Hordas':   'f',
+    'Ataques':  'm',
+  }
+
+  const nombreSingular = singular[config.name]
+  const prefijoNuevo = genero[config.name] === 'f' ? 'Nueva' : 'Nuevo'
+
   const titulo = editingId
-    ? `Editar ${config.name.slice(0, -1)}`
-    : `Nuevo ${config.name.slice(0, -1)}`
+    ? `Editar ${nombreSingular}`
+    : `${prefijoNuevo} ${nombreSingular}`
 
   adminForm.innerHTML = `
     <h3>${escapeHtml(titulo)}</h3>
@@ -139,10 +189,11 @@ function renderForm(config, row = {}) {
 // ─── Tabla ────────────────────────────────────────────────────────────────────
 function renderTable(config, rows) {
   const keys = ['id', ...config.fields.map((f) => f.key)]
+  const labels = ['ID', ...config.fields.map((f) => f.label)]
 
   tableHead.innerHTML = `
     <tr>
-      ${keys.map((k) => `<th>${escapeHtml(k)}</th>`).join('')}
+      ${labels.map((l) => `<th>${escapeHtml(l)}</th>`).join('')}
       <th>Acciones</th>
     </tr>
   `
@@ -154,7 +205,7 @@ function renderTable(config, rows) {
 
   tableBody.innerHTML = rows.map((row) => `
     <tr>
-      ${keys.map((k) => `<td data-label="${escapeAttribute(k)}">${escapeHtml(row[k] ?? '')}</td>`).join('')}
+      ${keys.map((k) => `<td data-label="${escapeAttribute(k)}">${escapeHtml(formatCellValue(row[k]))}</td>`).join('')}
       <td>
         <div class="action-row">
           <button class="btn btn--ghost" data-action="editar" data-id="${escapeAttribute(row.id)}">Editar</button>
@@ -188,6 +239,7 @@ async function loadRows(config) {
   try {
     const rows = await listResource(config.endpoint)
     renderTable(config, rows)
+    entityEndpoint.textContent = `${rows.length} registro${rows.length === 1 ? '' : 's'}`
   } catch (error) {
     tableBody.innerHTML = `<tr><td colspan="10" class="vacio">Error al cargar: ${escapeHtml(error.message)}</td></tr>`
   }
@@ -198,7 +250,6 @@ async function renderAdmin(config) {
   currentConfig = config
   editingId = null
   entityTitle.textContent = config.name
-  entityEndpoint.textContent = `GET ${config.endpoint}`
   renderForm(config)
   await loadRows(config)
 }
