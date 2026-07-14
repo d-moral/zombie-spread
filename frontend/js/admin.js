@@ -252,6 +252,16 @@ async function renderAdmin(config) {
   entityTitle.textContent = config.name
   renderForm(config)
   await loadRows(config)
+
+  // Highlight active tab
+  const tabs = adminTabs.querySelectorAll('.admin-tab')
+  tabs.forEach((tab) => {
+    if (tab.dataset.entity === config.entity) {
+      tab.classList.add('is-active')
+    } else {
+      tab.classList.remove('is-active')
+    }
+  })
 }
 
 // ─── Eventos ──────────────────────────────────────────────────────────────────
