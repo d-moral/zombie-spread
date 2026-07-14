@@ -946,6 +946,13 @@ main,
   transform: translateY(30px);
 }
 
+/* La columna escalonada arranca 30px mas abajo: si el hover la llevara al
+   mismo -4px que la columna izquierda, el salto se ve brusco/asimetrico.
+   Se mantiene el mismo desplazamiento relativo (-4px) desde su posicion. */
+.zone-grid > :nth-child(2n):hover {
+  transform: translateY(26px);
+}
+
 .dominated-grid {
   display: flex;
   flex-wrap: wrap;
@@ -954,8 +961,13 @@ main,
   padding: 0 40px 160px;
 }
 
+/* Mismo ancho de columna que el grid de 3 columnas de antes: siempre 3 por
+   fila, y si la ultima fila queda incompleta, se centra en vez de quedar
+   pegada a la izquierda (o de meter una 4ta columna de mas). */
 .dominated-grid > .zone-card {
-  flex: 0 1 240px;
+  flex: 1 1 calc((100% - 160px) / 3);
+  max-width: calc((100% - 160px) / 3);
+  min-width: 240px;
 }
 
 .zone-card {
@@ -1025,6 +1037,43 @@ main,
   color: var(--muted);
   font-family: Arial, sans-serif;
   letter-spacing: 0;
+}
+
+/* Aviso de si la horda elegida es la mas conveniente para este ataque.
+   Solo aparece cuando hay mas de una horda activa para comparar. */
+.horde-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.horde-hint__dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.horde-hint[data-best="true"] {
+  color: var(--acid);
+}
+
+.horde-hint[data-best="true"] .horde-hint__dot {
+  background: var(--acid);
+  box-shadow: var(--shadow-acid);
+}
+
+.horde-hint[data-best="false"] {
+  color: var(--danger-soft);
+}
+
+.horde-hint[data-best="false"] .horde-hint__dot {
+  background: var(--danger);
+  box-shadow: var(--shadow-red);
 }
 
 .attack-controls input,
@@ -1376,6 +1425,11 @@ td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .dominated-grid > .zone-card {
+    flex-basis: calc((100% - 80px) / 2);
+    max-width: calc((100% - 80px) / 2);
+  }
+
   .admin-layout {
     grid-template-columns: 1fr;
   }
@@ -1435,6 +1489,7 @@ td {
 
   .dominated-grid > .zone-card {
     flex-basis: 100%;
+    max-width: 100%;
   }
 
   .table-panel__header {

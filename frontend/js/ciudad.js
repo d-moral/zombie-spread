@@ -176,6 +176,30 @@ function hordeOptions() {
     .join('');
 }
 
+// La horda con mayor nivel_infeccion siempre da mas poder de ataque para la
+// misma cantidad de zombies (poderAtaque = nivel_infeccion * cantidadZombies),
+// asi que es la mas conveniente para atacar, sea cual sea el objetivo.
+function bestHordeId(hordes) {
+  if (hordes.length === 0) return null;
+  return hordes.reduce((best, h) => (h.nivel_infeccion > best.nivel_infeccion ? h : best), hordes[0]).id;
+}
+
+// Redondel verde/rojo que avisa si la horda elegida es la mas conveniente.
+// Solo tiene sentido mostrarlo cuando hay mas de una horda para comparar.
+function hordeHintMarkup(hordes, selectedHordeId) {
+  if (hordes.length <= 1) return "";
+  const isBest = selectedHordeId === bestHordeId(hordes);
+  const texto = isBest
+    ? "Esta es la mejor horda para realizar el ataque."
+    : "Esta no es la mejor horda para realizar este ataque.";
+  return `
+    <p class="horde-hint" data-best="${isBest}">
+      <span class="horde-hint__dot" aria-hidden="true"></span>
+      <span>${texto}</span>
+    </p>
+  `;
+}
+
 // Renderiza sectores libres. Cada ataque se envía al backend; el frontend no
 // decide victoria/derrota.
 function renderFreeZones() {
@@ -206,6 +230,7 @@ function renderFreeZones() {
             <span>Horda</span>
             <select name="hordaId">${hordeOptions()}</select>
           </label>
+          ${hordeHintMarkup(hordes, defaultHorde ? defaultHorde.id : null)}
 
           <div class="slider-container">
             <div class="slider-header">
@@ -256,7 +281,7 @@ freeZonesList.addEventListener("input", (event) => {
       if (selectedHorde && slider) {
         const maxVal = selectedHorde.cantidad_zombies;
         slider.max = maxVal;
-        
+
         // Clamp value if current value exceeds the new max
         if (Number(slider.value) > maxVal) {
           slider.value = maxVal;
@@ -264,6 +289,12 @@ freeZonesList.addEventListener("input", (event) => {
         if (display) {
           display.textContent = slider.value;
         }
+      }
+
+      // Refresca el redondel verde/rojo segun la horda recien elegida.
+      const hintOld = form.querySelector(".horde-hint");
+      if (hintOld) {
+        hintOld.outerHTML = hordeHintMarkup(hordes, hordeId);
       }
     }
   }
