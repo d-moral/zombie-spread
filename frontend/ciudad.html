@@ -67,5 +67,16 @@
         <!-- ciudad.html / Feedback temporal del resultado devuelto por la API. -->
         <aside id="attack-result" class="toast" aria-live="polite" hidden></aside>
     </main>
+
+    <!-- ciudad.html / Modal con el resultado de la batalla (victoria / derrota). -->
+    <div id="battle-result" class="battle-result" role="alertdialog" aria-modal="true"
+         aria-labelledby="battle-result-title" aria-describedby="battle-result-msg" hidden>
+        <div class="battle-result__card">
+            <div id="battle-result-icon" class="battle-result__icon" aria-hidden="true"></div>
+            <h2 id="battle-result-title" class="battle-result__title"></h2>
+            <p id="battle-result-msg" class="battle-result__msg"></p>
+            <button id="battle-result-close" class="btn battle-result__btn" type="button"></button>
+        </div>
+    </div>
 </body>
 </html>

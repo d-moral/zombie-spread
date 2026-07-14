@@ -56,6 +56,52 @@ function showToast(message) {
   }, 5200);
 }
 
+// ─── Modal con el resultado de la batalla (victoria / derrota) ─────────────────
+const battleModal = document.getElementById("battle-result");
+const battleIcon = document.getElementById("battle-result-icon");
+const battleTitle = document.getElementById("battle-result-title");
+const battleMsg = document.getElementById("battle-result-msg");
+const battleClose = document.getElementById("battle-result-close");
+
+const BATTLE_ICON_WIN = '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 24.5L20.5 32L35 17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BATTLE_ICON_LOSE = '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 16L32 32M32 16L16 32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
+
+function showBattleResult(result) {
+  const victoria = result.resultado === "victoria";
+  const contra = result.contraofensiva?.hubo
+    ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores.`
+    : "";
+
+  battleIcon.className = `battle-result__icon ${victoria ? "win" : "lose"}`;
+  battleIcon.innerHTML = victoria ? BATTLE_ICON_WIN : BATTLE_ICON_LOSE;
+
+  battleTitle.className = `battle-result__title ${victoria ? "win" : "lose"}`;
+  battleTitle.textContent = victoria ? "¡Ganaste esta batalla!" : "No fue suficiente";
+
+  battleMsg.textContent =
+    (victoria
+      ? "La población conquistada se sumó a tu horda. Ahora sigue tus órdenes."
+      : "No tenías los hombres necesarios para tomar la ciudad. Ahora se hizo más fuerte.") + contra;
+
+  battleClose.className = `btn battle-result__btn ${victoria ? "" : "battle-result__btn--lose"}`.trim();
+  battleClose.textContent = victoria ? "Continuar" : "Retirarse";
+
+  battleModal.hidden = false;
+  battleClose.focus();
+}
+
+function hideBattleResult() {
+  battleModal.hidden = true;
+}
+
+battleClose.addEventListener("click", hideBattleResult);
+battleModal.addEventListener("click", (event) => {
+  if (event.target === battleModal) hideBattleResult();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !battleModal.hidden) hideBattleResult();
+});
+
 function activeHordes() {
   return currentState.hordas.filter((horda) => horda.estado === 'activa' && horda.cantidad_zombies > 0);
 }
@@ -240,16 +286,8 @@ freeZonesList.addEventListener("submit", async (event) => {
       cantidadZombies,
     });
 
-    const contraMessage = result.contraofensiva?.hubo
-      ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores.`
-      : "";
-
-    showToast(
-      result.resultado === "victoria"
-        ? `Victoria: ${result.ataque.notas}${contraMessage}`
-        : `Derrota: ${result.ataque.notas}${contraMessage}`,
-    );
     await loadState();
+    showBattleResult(result);
   } catch (error) {
     showToast(error.message);
   }
