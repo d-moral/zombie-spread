@@ -990,6 +990,49 @@ main,
   color: var(--text);
 }
 
+/* Select "Horda": se saca el look nativo del navegador y se reemplaza por
+   una flecha propia + tipografia del proyecto, en linea con los demas
+   controles del panel de ataque. */
+.attack-controls select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 42px;
+  background-color: #050706;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff2b2b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 13px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.attack-controls select:hover {
+  border-color: var(--danger-soft);
+}
+
+.attack-controls select:focus-visible {
+  outline: none;
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(255, 43, 43, 0.18);
+}
+
+.attack-controls select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.attack-controls select option {
+  background: #0c0f0d;
+  color: var(--text);
+  font-family: var(--font-body);
+  text-transform: none;
+}
+
 /* Feedback toast used by ciudad.html after the API attack action. */
 .toast {
   position: fixed;
