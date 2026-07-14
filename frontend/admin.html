@@ -8,22 +8,33 @@
   <script type="module" src="js/admin.js" defer></script>
 </head>
 <body>
-  <header class="site-header site-header--page">
-    <nav class="main-nav">
+  <!--HEADER -->
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="ZombieSpread inicio">
+      <img src="img/app-icon.png" alt="" class="brand__icon">
+      <span>
+        <strong>ZOMBIESPREAD</strong>
+        <small>SIMULADOR TÁCTICO</small>
+      </span>
+    </a>
+
+    <p class="team-note">TRABAJO GRUPAL · EQUIPO DINAMO</p>
+
+    <nav class="main-nav" aria-label="Navegación principal">
       <a href="index.html">Índice</a>
       <a href="historial.html">Historial</a>
-      <a href="admin.html" aria-current="page">Panel de administración</a>
+      <a class="is-active" href="admin.html">Panel de administración</a>
     </nav>
-    <h1>Panel de administración</h1>
   </header>
 
   <main>
-    <section class="admin-layout" aria-label="Paneles de administración">
-      <aside class="admin-menu bordered-panel">
-        <h2>Entidades</h2>
-        <div id="admin-tabs" class="admin-tabs"></div>
-      </aside>
+    <h1>Paneles de administración</h1>
+    <section aria-label="Paneles de administración">
+      
+      <!-- PESTAÑAS HORIZONTALES -->
+      <div id="admin-tabs" class="admin-tabs"></div>
 
+      <!-- PANEL DERECHO -->
       <section class="admin-workspace bordered-panel" aria-live="polite">
         <div class="table-panel__header">
           <div>
@@ -31,9 +42,7 @@
             <p id="admin-entity-endpoint" class="muted-text"></p>
           </div>
         </div>
-
         <form id="admin-form" class="admin-form"></form>
-
         <div class="responsive-table">
           <table>
             <thead id="admin-table-head"></thead>
@@ -41,6 +50,7 @@
           </table>
         </div>
       </section>
+
     </section>
   </main>
 </body>
