@@ -139,7 +139,11 @@ function renderFreeZones() {
     return;
   }
 
-  const hasActiveHordes = activeHordes().length > 0;
+  const hordes = activeHordes();
+  const hasActiveHordes = hordes.length > 0;
+  const defaultHorde = hordes[0];
+  const maxZombies = defaultHorde ? defaultHorde.cantidad_zombies : 10;
+  const defaultValue = Math.min(5, maxZombies);
 
   freeZonesList.innerHTML = freeZones
     .map((zone) => `
@@ -153,10 +157,13 @@ function renderFreeZones() {
             <select name="hordaId">${hordeOptions()}</select>
           </label>
 
-          <label>
-            <span>Zombies</span>
-            <input name="cantidadZombies" type="number" min="1" step="1" value="5">
-          </label>
+          <div class="slider-container">
+            <div class="slider-header">
+              <span>Zombies</span>
+              <span class="zombie-count-display">${defaultValue}</span>
+            </div>
+            <input name="cantidadZombies" type="range" min="1" max="${maxZombies}" step="1" value="${defaultValue}" ${hasActiveHordes ? "" : "disabled"}>
+          </div>
 
           ${
             !hasActiveHordes
@@ -173,6 +180,45 @@ function renderFreeZones() {
     .join("");
 }
 
+// Add event delegation on freeZonesList for slider updates
+freeZonesList.addEventListener("input", (event) => {
+  // If the slider value changed, update the count display
+  if (event.target.name === "cantidadZombies") {
+    const container = event.target.closest(".slider-container");
+    if (container) {
+      const display = container.querySelector(".zombie-count-display");
+      if (display) {
+        display.textContent = event.target.value;
+      }
+    }
+  }
+
+  // If the horde selection changed, update the slider's max limit
+  if (event.target.name === "hordaId") {
+    const form = event.target.closest("form");
+    if (form) {
+      const hordeId = Number(event.target.value);
+      const hordes = activeHordes();
+      const selectedHorde = hordes.find(h => h.id === hordeId);
+      const slider = form.querySelector('input[name="cantidadZombies"]');
+      const display = form.querySelector(".zombie-count-display");
+      
+      if (selectedHorde && slider) {
+        const maxVal = selectedHorde.cantidad_zombies;
+        slider.max = maxVal;
+        
+        // Clamp value if current value exceeds the new max
+        if (Number(slider.value) > maxVal) {
+          slider.value = maxVal;
+        }
+        if (display) {
+          display.textContent = slider.value;
+        }
+      }
+    }
+  }
+});
+
 freeZonesList.addEventListener("submit", async (event) => {
   const form = event.target.closest("[data-attack-zone]");
   if (!form) return;
@@ -186,7 +232,6 @@ freeZonesList.addEventListener("submit", async (event) => {
   if (!hordaId) {
     showToast("No hay hordas activas para atacar");
     return;
-
   }
   try {
     const result = await atacarCiudad(cityId, {
