@@ -835,20 +835,25 @@ td {
 }
 
 .admin-tabs {
-  display: grid;
-  gap: 16px;
-  margin-top: 28px;
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
 }
 
 .admin-tab {
-  padding: 16px 18px;
+  padding: 12px 24px;
   border: 2px solid var(--line);
-  border-radius: 18px;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  text-align: left;
   text-transform: uppercase;
+}
+
+.admin-tab.is-active {
+  background: var(--danger-soft);
+  color: #fff;
 }
 
 .admin-form {
