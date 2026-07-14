@@ -100,9 +100,25 @@ test('resolverAtaque marca victoria cuando el poder de ataque empata la defensa'
     assert.equal(resultado.ataque.resultado, 'victoria')
 })
 
-test('resolverAtaque erradica la horda y sube resistencia cuando pierde', () => {
+test('resolverAtaque descuenta solo los zombies enviados cuando pierde parcialmente', () => {
     const resultado = resolverCon({
-        horda: { nivel_infeccion: 1 },
+        horda: { nivel_infeccion: 1, cantidad_zombies: 50 },
+        sectores: { objetivo: { nivel_resistencia: 3 } },
+        cantidadZombies: 12,
+    })
+
+    assert.equal(resultado.ok, true)
+    assert.equal(resultado.resultado, 'derrota')
+    assert.equal(resultado.hordaActualizada.estado, 'activa')
+    assert.equal(resultado.hordaActualizada.cantidad_zombies, 38)
+    assert.equal(resultado.sectorActualizado.nivel_resistencia, 4)
+    assert.equal(resultado.ataque.bajas_zombies, 12)
+    assert.equal(resultado.ataque.notas, 'La avanzada fue erradicada.')
+})
+
+test('resolverAtaque erradica la horda si pierde enviando todos sus zombies', () => {
+    const resultado = resolverCon({
+        horda: { nivel_infeccion: 1, cantidad_zombies: 12 },
         sectores: { objetivo: { nivel_resistencia: 3 } },
         cantidadZombies: 12,
     })
@@ -111,8 +127,6 @@ test('resolverAtaque erradica la horda y sube resistencia cuando pierde', () => 
     assert.equal(resultado.resultado, 'derrota')
     assert.equal(resultado.hordaActualizada.estado, 'erradicada')
     assert.equal(resultado.hordaActualizada.cantidad_zombies, 0)
-    assert.equal(resultado.sectorActualizado.nivel_resistencia, 4)
-    assert.equal(resultado.ataque.bajas_zombies, 12)
 })
 
 test('resolverAtaque no permite conquistar una población grande con un solo zombie', () => {
@@ -124,6 +138,8 @@ test('resolverAtaque no permite conquistar una población grande con un solo zom
 
     assert.equal(resultado.ok, true)
     assert.equal(resultado.resultado, 'derrota')
+    assert.equal(resultado.hordaActualizada.estado, 'activa')
+    assert.equal(resultado.hordaActualizada.cantidad_zombies, 49)
     assert.equal(resultado.poderAtaque, 5)
     assert.ok(resultado.poderDefensa > resultado.poderAtaque)
 })

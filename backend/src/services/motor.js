@@ -97,8 +97,8 @@ export function resolverAtaque({ ciudad, horda, sectorObjetivo, sectores, hordas
         poderDefensa,
         hordaActualizada: {
             id: horda.id,
-            cantidad_zombies: victoria ? zombiesRestantesHorda : 0,
-            estado: victoria && zombiesRestantesHorda > 0 ? 'activa' : 'erradicada',
+            cantidad_zombies: zombiesRestantesHorda,
+            estado: zombiesRestantesHorda > 0 ? 'activa' : 'erradicada',
         },
         sectorActualizado: victoria
             ? {
@@ -129,7 +129,7 @@ export function resolverAtaque({ ciudad, horda, sectorObjetivo, sectores, hordas
             bajas_zombies: bajasZombies,
             nivel_resistencia_al_momento: nivelResistenciaAlMomento,
             es_contraofensiva: false,
-            notas: victoria ? 'Sector conquistado por la horda.' : 'La horda fue erradicada.',
+            notas: victoria ? 'Sector conquistado por la horda.' : 'La avanzada fue erradicada.',
         },
         ciudadActualizada: {
             id: ciudad.id,
