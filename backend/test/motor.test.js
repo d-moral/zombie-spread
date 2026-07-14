@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+    calcularPoderAtaque,
+    calcularPoderDefensa,
     debeAplicarContraofensiva,
     recalcularEstadoCiudad,
     resolverAtaque,
@@ -74,22 +76,49 @@ function resolverCon(overrides = {}) {
     })
 }
 
-test('resolverAtaque marca victoria cuando nivel de infección empata resistencia', () => {
+test('calcula poder de ataque y defensa ponderando zombies enviados y población', () => {
+    const horda = baseHorda({ nivel_infeccion: 5 })
+    const { objetivo } = baseSectores({ objetivo: { nivel_resistencia: 2, poblacion: 100 } })
+
+    assert.equal(calcularPoderAtaque(horda, 10), 50)
+    assert.equal(calcularPoderDefensa(objetivo), 20)
+})
+
+test('resolverAtaque marca victoria cuando el poder de ataque empata la defensa', () => {
     const resultado = resolverCon({
         horda: { nivel_infeccion: 3 },
-        sectores: { objetivo: { nivel_resistencia: 3 } },
+        sectores: { objetivo: { nivel_resistencia: 3, poblacion: 100 } },
+        cantidadZombies: 10,
     })
 
     assert.equal(resultado.ok, true)
     assert.equal(resultado.resultado, 'victoria')
+    assert.equal(resultado.poderAtaque, 30)
+    assert.equal(resultado.poderDefensa, 30)
     assert.equal(resultado.sectorActualizado.estado, 'infectado')
     assert.equal(resultado.nuevaHorda.nivel_infeccion, 3)
     assert.equal(resultado.ataque.resultado, 'victoria')
 })
 
-test('resolverAtaque erradica la horda y sube resistencia cuando pierde', () => {
+test('resolverAtaque descuenta solo los zombies enviados cuando pierde parcialmente', () => {
     const resultado = resolverCon({
-        horda: { nivel_infeccion: 1 },
+        horda: { nivel_infeccion: 1, cantidad_zombies: 50 },
+        sectores: { objetivo: { nivel_resistencia: 3 } },
+        cantidadZombies: 12,
+    })
+
+    assert.equal(resultado.ok, true)
+    assert.equal(resultado.resultado, 'derrota')
+    assert.equal(resultado.hordaActualizada.estado, 'activa')
+    assert.equal(resultado.hordaActualizada.cantidad_zombies, 38)
+    assert.equal(resultado.sectorActualizado.nivel_resistencia, 4)
+    assert.equal(resultado.ataque.bajas_zombies, 12)
+    assert.equal(resultado.ataque.notas, 'La avanzada fue erradicada.')
+})
+
+test('resolverAtaque erradica la horda si pierde enviando todos sus zombies', () => {
+    const resultado = resolverCon({
+        horda: { nivel_infeccion: 1, cantidad_zombies: 12 },
         sectores: { objetivo: { nivel_resistencia: 3 } },
         cantidadZombies: 12,
     })
@@ -98,8 +127,21 @@ test('resolverAtaque erradica la horda y sube resistencia cuando pierde', () => 
     assert.equal(resultado.resultado, 'derrota')
     assert.equal(resultado.hordaActualizada.estado, 'erradicada')
     assert.equal(resultado.hordaActualizada.cantidad_zombies, 0)
-    assert.equal(resultado.sectorActualizado.nivel_resistencia, 4)
-    assert.equal(resultado.ataque.bajas_zombies, 12)
+})
+
+test('resolverAtaque no permite conquistar una población grande con un solo zombie', () => {
+    const resultado = resolverCon({
+        horda: { nivel_infeccion: 5 },
+        sectores: { objetivo: { nivel_resistencia: 2, poblacion: 120 } },
+        cantidadZombies: 1,
+    })
+
+    assert.equal(resultado.ok, true)
+    assert.equal(resultado.resultado, 'derrota')
+    assert.equal(resultado.hordaActualizada.estado, 'activa')
+    assert.equal(resultado.hordaActualizada.cantidad_zombies, 49)
+    assert.equal(resultado.poderAtaque, 5)
+    assert.ok(resultado.poderDefensa > resultado.poderAtaque)
 })
 
 test('resolverAtaque rechaza hordas erradicadas', () => {
