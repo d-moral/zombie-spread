@@ -13,6 +13,19 @@ export function debeAplicarContraofensiva(cantidadZombies, totalZombies) {
     return cantidadZombies > totalZombies * 0.8
 }
 
+export function calcularPoderAtaque(horda, cantidadZombies) {
+    return horda.nivel_infeccion * cantidadZombies
+}
+
+export function calcularPoderDefensa(sector) {
+    const poblacionDefensora = Math.max(1, sector.poblacion)
+    return sector.nivel_resistencia * Math.sqrt(poblacionDefensora)
+}
+
+export function resolverVictoria(poderAtaque, poderDefensa) {
+    return poderAtaque >= poderDefensa
+}
+
 export function recalcularEstadoCiudad({ sectores, hordas }) {
     const todosInfectados = sectores.length > 0 && sectores.every((sector) => sector.estado === 'infectado')
     if (todosInfectados) return 'conquistada'
@@ -65,7 +78,9 @@ export function resolverAtaque({ ciudad, horda, sectorObjetivo, sectores, hordas
         }
     }
 
-    const victoria = horda.nivel_infeccion >= sectorObjetivo.nivel_resistencia
+    const poderAtaque = calcularPoderAtaque(horda, cantidadZombies)
+    const poderDefensa = calcularPoderDefensa(sectorObjetivo)
+    const victoria = resolverVictoria(poderAtaque, poderDefensa)
     const bajasZombies = calcularBajas(cantidadZombies, victoria)
     const zombiesRestantesAtaque = Math.max(0, cantidadZombies - bajasZombies)
     const zombiesRestantesHorda = horda.cantidad_zombies - cantidadZombies + zombiesRestantesAtaque
@@ -78,6 +93,8 @@ export function resolverAtaque({ ciudad, horda, sectorObjetivo, sectores, hordas
         resultado: victoria ? 'victoria' : 'derrota',
         bajasZombies,
         nivelResistenciaAlMomento,
+        poderAtaque,
+        poderDefensa,
         hordaActualizada: {
             id: horda.id,
             cantidad_zombies: victoria ? zombiesRestantesHorda : 0,
