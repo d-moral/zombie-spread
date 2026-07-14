@@ -29,28 +29,27 @@
     </header>
 
     <main>
-    <!-- ciudad.html / Registro: resumen de la partida seleccionada.
-         Se llena desde GET /api/ciudades/:id/estado. -->
-        <section class="dashboard" aria-labelledby="dashboard-title">
-            <div class="dashboard__heading">
-                <span aria-hidden="true">▣</span>
-                <h1 id="dashboard-title">Registro</h1>
+        <section class="dashboard-zones-row">
+            <!-- Columna izquierda: Registro -->
+            <div class="dashboard-col">
+                <div class="dashboard__heading">
+                    <span aria-hidden="true">▣</span>
+                    <h1 id="dashboard-title">Registro</h1>
+                </div>
+                <div id="stats-list" class="stats-grid stats-grid--vertical" aria-live="polite"></div>
             </div>
 
-            <div id="stats-list" class="stats-grid" aria-live="polite"></div>
-        </section>
-
-        <!-- ciudad.html / Zonas libres: sectores todavía no conquistados.
-            El botón Invadir llama a POST /api/ciudades/:id/atacar. -->
-        <section class="zones-section" aria-labelledby="free-zones-title">
-            <div class="section-label section-label--danger">
-                <span aria-hidden="true">💀</span>
-                <h2 id="free-zones-title">Zonas libres</h2>
+            <!-- Columna derecha: Zonas libres -->
+            <div class="zones-col">
+                <div class="section-label section-label--danger">
+                    <span aria-hidden="true">💀</span>
+                    <h2 id="free-zones-title">Zonas libres</h2>
+                </div>
+                <div class="battlefield-panel image-panel">
+                    <div id="free-zones" class="zone-grid" aria-live="polite"></div>
+                </div>
             </div>
 
-            <div class="battlefield-panel image-panel">
-                <div id="free-zones" class="zone-grid" aria-live="polite"></div>
-            </div>
         </section>
 
         <!-- ciudad.html / Zonas dominadas: sectores infectados/conquistados.
