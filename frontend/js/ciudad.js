@@ -44,7 +44,9 @@ function tipoIcon(tipo) {
 
 function resistanceBar(level) {
   const capped = Math.max(0, Math.min(5, Number(level) || 0));
-  return '■'.repeat(capped) + '□'.repeat(5 - capped);
+  const filled = '■'.repeat(capped);
+  const empty = '□'.repeat(5 - capped);
+  return `<span class="resistance-bar__filled">${filled}</span><span class="resistance-bar__empty">${empty}</span>`;
 }
 
 function showToast(message) {
