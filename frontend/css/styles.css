@@ -924,12 +924,29 @@ main,
 
 .zone-card div {
   display: flex;
+  justify-content: space-between;
   gap: 6px;
 }
 
 .zone-card dt,
 .zone-card dd {
   margin: 0;
+}
+
+.zone-card dt::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  vertical-align: middle;
+}
+
+.zone-card dd {
+  color: var(--text);
+  font-weight: 700;
 }
 
 .zone-card .action-row {
@@ -1533,4 +1550,64 @@ input[type="range"]:disabled::-moz-range-thumb {
 .battle-result__btn--lose:focus-visible {
   background: var(--surface-strong);
   border-color: var(--muted);
+}
+
+
+/* ==========================================================================
+   ZONE CARD — icono en caja y boton de invadir de dos tonos
+   Extiende el zone-card existente para el panel de ataque, reusando tokens
+   (mismo font-condensed/font-display, --danger, --line, --surface-strong).
+   No modifica el .btn base (se usa en otras paginas): solo agrega .btn--invade.
+   ========================================================================== */
+
+.zone-card__icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+}
+
+.zone-card__resistance-bar {
+  font-family: var(--font-display);
+  letter-spacing: 4px;
+}
+
+.btn--invade {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 74px 10px 22px;
+  border-radius: 10px;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.btn--invade::after {
+  content: "\25B6";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--danger);
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.btn--invade:hover::after,
+.btn--invade:focus-visible::after {
+  background: #ff4747;
+}
+
+.btn--invade:disabled::after {
+  background: var(--line);
 }

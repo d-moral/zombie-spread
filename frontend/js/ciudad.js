@@ -44,7 +44,7 @@ function tipoIcon(tipo) {
 
 function resistanceBar(level) {
   const capped = Math.max(0, Math.min(5, Number(level) || 0));
-  return '●'.repeat(capped) + '○'.repeat(5 - capped);
+  return '■'.repeat(capped) + '□'.repeat(5 - capped);
 }
 
 function showToast(message) {
@@ -109,7 +109,9 @@ function activeHordes() {
 function zoneHeader(zone) {
   return `
     <div class="zone-card__header">
-      <span class="zone-card__icon" aria-hidden="true">${tipoIcon(zone.tipo)}</span>
+      <span class="zone-card__icon-box" aria-hidden="true">
+        <span class="zone-card__icon">${tipoIcon(zone.tipo)}</span>
+      </span>
       <h3>${escapeHtml(zone.nombre)}</h3>
     </div>
     <span class="zone-card__badge">${escapeHtml(formatOption(zone.tipo))}</span>
@@ -217,8 +219,8 @@ function renderFreeZones() {
               : ""
           }
 
-          <button class="btn" type="submit" ${hasActiveHordes ? "" : "disabled"}>
-            Invadir
+          <button class="btn btn--invade" type="submit" ${hasActiveHordes ? "" : "disabled"}>
+            Invadir esta ciudad
           </button>
         </form>
       </article>
