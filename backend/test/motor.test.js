@@ -172,7 +172,7 @@ test('debeAplicarContraofensiva solo dispara con más del 80%', () => {
     assert.equal(debeAplicarContraofensiva(81, 100), true)
 })
 
-test('resolverAtaque aplica contraofensiva al sector infectado menos defendido', () => {
+test('resolverAtaque aplica contraofensiva y vuelve libre el sector si queda sin defensa', () => {
     const horda = baseHorda({ cantidad_zombies: 120, nivel_infeccion: 5 })
     const { infectado, objetivo } = baseSectores({
         infectado: { zombies_asignados: 3 },
@@ -204,6 +204,10 @@ test('resolverAtaque aplica contraofensiva al sector infectado menos defendido',
     assert.equal(resultado.ok, true)
     assert.equal(resultado.contraofensiva.hubo, true)
     assert.equal(resultado.contraofensiva.sector_id, infectado.id)
+    assert.equal(resultado.contraofensiva.bajas_zombies, 3)
+    assert.equal(resultado.contraofensiva.zombies_asignados, 0)
+    assert.equal(resultado.contraofensiva.sector_estado, 'libre')
+    assert.equal(resultado.contraofensiva.sector_recuperado, true)
 })
 
 test('resolverAtaque no usa el sector recién conquistado como objetivo de contraofensiva', () => {
@@ -232,6 +236,26 @@ test('resolverAtaque no usa el sector recién conquistado como objetivo de contr
     assert.equal(resultado.ok, true)
     assert.equal(resultado.contraofensiva.hubo, true)
     assert.equal(resultado.contraofensiva.sector_id, infectado.id)
+    assert.equal(resultado.contraofensiva.sector_estado, 'infectado')
+    assert.equal(resultado.contraofensiva.sector_recuperado, false)
+})
+
+test('resolverAtaque marca ciudad contenida si la contraofensiva recupera el último infectado y no quedan hordas', () => {
+    const resultado = resolverCon({
+        ciudad: { zombies_disponibles: 0 },
+        horda: { nivel_infeccion: 1, cantidad_zombies: 100 },
+        sectores: {
+            infectado: { zombies_asignados: 3 },
+            objetivo: { nivel_resistencia: 100, poblacion: 100 },
+        },
+        cantidadZombies: 100,
+    })
+
+    assert.equal(resultado.ok, true)
+    assert.equal(resultado.resultado, 'derrota')
+    assert.equal(resultado.hordaActualizada.estado, 'erradicada')
+    assert.equal(resultado.contraofensiva.sector_recuperado, true)
+    assert.equal(resultado.ciudadActualizada.estado, 'contenida')
 })
 
 test('resolverAtaque recalcula ciudad conquistada al infectar el último sector libre', () => {
@@ -248,7 +272,7 @@ test('recalcularEstadoCiudad devuelve contenida sin hordas activas ni sectores i
     const estado = recalcularEstadoCiudad({
         sectores: [
             { estado: 'libre' },
-            { estado: 'erradicado' },
+            { estado: 'libre' },
         ],
         hordas: [
             { estado: 'erradicada' },

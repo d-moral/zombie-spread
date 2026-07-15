@@ -201,8 +201,9 @@ export const atacarCiudad = async (req, res) => {
         }
 
         const ataqueTuvoContraofensiva = Boolean(decision.contraofensiva?.hubo || decision.ataque.es_contraofensiva)
+        const recuperacionNota = decision.contraofensiva?.sector_recuperado ? ' y volvió a estar libre' : ''
         const ataqueNotas = decision.contraofensiva?.hubo
-            ? `${decision.ataque.notas} Contraofensiva: ${decision.contraofensiva.sector_nombre} perdió ${decision.contraofensiva.bajas_zombies} zombies defensores.`
+            ? `${decision.ataque.notas} Contraofensiva: ${decision.contraofensiva.sector_nombre} perdió ${decision.contraofensiva.bajas_zombies} zombies defensores${recuperacionNota}.`
             : decision.ataque.notas
 
         const ataqueResult = await client.query(
@@ -222,8 +223,9 @@ export const atacarCiudad = async (req, res) => {
         )
 
         if (decision.contraofensiva?.hubo) {
-            await client.query('UPDATE sector SET zombies_asignados = $1 WHERE id = $2', [
+            await client.query('UPDATE sector SET zombies_asignados = $1, estado = $2 WHERE id = $3', [
                 decision.contraofensiva.zombies_asignados,
+                decision.contraofensiva.sector_estado,
                 decision.contraofensiva.sector_id,
             ])
         }

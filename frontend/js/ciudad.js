@@ -23,7 +23,6 @@ const etiquetasOpciones = {
   comercial:   'Comercial',
   libre:       'Libre',
   infectado:   'Infectado',
-  erradicado:  'Erradicado',
 };
 
 function formatOption(value) {
@@ -70,8 +69,9 @@ const BATTLE_ICON_LOSE = '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www
 
 function showBattleResult(result) {
   const victoria = result.resultado === "victoria";
+  const recuperacion = result.contraofensiva?.sector_recuperado ? " y volvió a estar libre" : "";
   const contra = result.contraofensiva?.hubo
-    ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores.`
+    ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores${recuperacion}.`
     : "";
 
   battleIcon.className = `battle-result__icon ${victoria ? "win" : "lose"}`;
@@ -164,6 +164,11 @@ function defenseControls(zone) {
 }
 
 function renderDominatedZones() {
+  if (currentState.sectores.length === 0) {
+    dominatedZonesList.innerHTML = '';
+    return;
+  }
+
   const dominatedZones = currentState.sectores.filter((sector) => sector.estado === 'infectado');
 
   if (dominatedZones.length === 0) {
@@ -244,16 +249,53 @@ function hordeBestAttr(hordes, selectedHordeId) {
   return `data-best="${isBest}"`;
 }
 
+function infectedTypes() {
+  return new Set(
+    currentState.sectores
+      .filter((sector) => sector.estado === "infectado")
+      .map((sector) => sector.tipo)
+  );
+}
+
+function blockedTypeMessage(zone) {
+  return `Bloqueado: necesitás dominar un sector ${formatOption(zone.tipo).toLowerCase()} antes.`;
+}
+
 // Renderiza sectores libres. Cada ataque se envía al backend; el frontend no
 // decide victoria/derrota.
 function renderFreeZones() {
+  if (currentState.sectores.length === 0) {
+    freeZonesList.innerHTML = `
+      <article class="zone-card">
+        <div class="zone-card__header">
+          <span class="zone-card__icon-box" aria-hidden="true">
+            <span class="zone-card__icon">🧭</span>
+          </span>
+          <h3>Ciudad sin sectores cargados</h3>
+        </div>
+        <span class="zone-card__badge">Configurar ciudad</span>
+        <p class="muted-text">
+          Esta ciudad tiene ${escapeHtml(currentState.ciudad.total_sectores)} sectores declarados,
+          pero todavía no tiene zonas reales cargadas para jugar.
+        </p>
+        <p class="muted-text">Cargá sectores desde el panel de administración para poder invadirla.</p>
+        <div class="attack-controls">
+          <a class="btn btn--invade" href="admin.html">Ir al panel</a>
+        </div>
+      </article>
+    `;
+    return;
+  }
+
   const freeZones = currentState.sectores.filter(
     (sector) => sector.estado === "libre"
   );
 
   if (freeZones.length === 0) {
-    freeZonesList.innerHTML =
-      '<p class="muted-text">No quedan zonas libres. La ciudad fue conquistada.</p>';
+    const message = currentState.ciudad.estado === 'conquistada'
+      ? 'No quedan zonas libres. La ciudad fue conquistada.'
+      : 'No hay zonas libres disponibles para atacar en este momento.';
+    freeZonesList.innerHTML = `<p class="muted-text">${escapeHtml(message)}</p>`;
     return;
   }
 
@@ -262,40 +304,52 @@ function renderFreeZones() {
   const defaultHorde = hordes[0];
   const maxZombies = defaultHorde ? defaultHorde.cantidad_zombies : 10;
   const defaultValue = Math.min(5, maxZombies);
+  const enabledTypes = infectedTypes();
 
   freeZonesList.innerHTML = freeZones
-    .map((zone) => `
-      <article class="zone-card">
-        ${zoneHeader(zone)}
-        ${zoneDetails(zone)}
+    .map((zone) => {
+      const canAttackByType = enabledTypes.has(zone.tipo);
+      const canSubmitAttack = hasActiveHordes && canAttackByType;
+      const blockedMessage = canAttackByType ? "" : blockedTypeMessage(zone);
 
-        <form class="attack-controls" data-attack-zone="${escapeAttribute(zone.id)}">
-          <label>
-            <span>Horda</span>
-            <select name="hordaId" ${hordeBestAttr(hordes, defaultHorde ? defaultHorde.id : null)}>${hordeOptions()}</select>
-          </label>
-          ${hordeHintMarkup(hordes, defaultHorde ? defaultHorde.id : null)}
+      return `
+        <article class="zone-card ${canAttackByType ? "" : "zone-card--blocked"}">
+          ${zoneHeader(zone)}
+          ${zoneDetails(zone)}
 
-          <div class="slider-container">
-            <div class="slider-header">
-              <span>Zombies</span>
-              <span class="zombie-count-display">${defaultValue}</span>
+          <form class="attack-controls" data-attack-zone="${escapeAttribute(zone.id)}" data-blocked="${canAttackByType ? "false" : "true"}" data-blocked-message="${escapeAttribute(blockedMessage)}">
+            <label>
+              <span>Horda</span>
+              <select name="hordaId" ${hordeBestAttr(hordes, defaultHorde ? defaultHorde.id : null)} ${canSubmitAttack ? "" : "disabled"}>${hordeOptions()}</select>
+            </label>
+            ${canSubmitAttack ? hordeHintMarkup(hordes, defaultHorde ? defaultHorde.id : null) : ""}
+
+            <div class="slider-container">
+              <div class="slider-header">
+                <span>Zombies</span>
+                <span class="zombie-count-display">${defaultValue}</span>
+              </div>
+              <input name="cantidadZombies" type="range" min="1" max="${maxZombies}" step="1" value="${defaultValue}" ${canSubmitAttack ? "" : "disabled"}>
             </div>
-            <input name="cantidadZombies" type="range" min="1" max="${maxZombies}" step="1" value="${defaultValue}" ${hasActiveHordes ? "" : "disabled"}>
-          </div>
 
-          ${
-            !hasActiveHordes
-              ? '<p class="muted-text">No hay hordas activas para atacar.</p>'
-              : ""
-          }
+            ${
+              !canAttackByType
+                ? `<p class="blocked-zone-message">${escapeHtml(blockedMessage)}</p>`
+                : ""
+            }
+            ${
+              canAttackByType && !hasActiveHordes
+                ? '<p class="muted-text">No hay hordas activas para atacar.</p>'
+                : ""
+            }
 
-          <button class="btn btn--invade" type="submit" ${hasActiveHordes ? "" : "disabled"}>
-            Invadir esta ciudad
-          </button>
-        </form>
-      </article>
-    `)
+            <button class="btn btn--invade" type="submit" ${canSubmitAttack ? "" : "disabled"}>
+              ${canAttackByType ? "Invadir esta ciudad" : "Sector bloqueado"}
+            </button>
+          </form>
+        </article>
+      `;
+    })
     .join("");
 }
 
@@ -432,6 +486,11 @@ freeZonesList.addEventListener("submit", async (event) => {
   const form = event.target.closest("[data-attack-zone]");
   if (!form) return;
   event.preventDefault();
+
+  if (form.dataset.blocked === "true") {
+    showToast(form.dataset.blockedMessage ?? "Este sector todavía está bloqueado.");
+    return;
+  }
 
   const formData = new FormData(form);
   const hordaId = Number(formData.get("hordaId"));

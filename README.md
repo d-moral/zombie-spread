@@ -38,6 +38,7 @@ frontend/  HTML/CSS/JS estático servido por nginx
   - resolución de ataques;
   - victoria/derrota;
   - contraofensiva;
+  - recuperación de sectores si una contraofensiva los deja sin defensa;
   - actualización de ciudad, sector, horda y ataque;
   - estados de ciudad.
 - Docker Compose con servicios separados para DB, backend y frontend.
@@ -108,6 +109,12 @@ Body:
 
 `cantidad > 0` asigna defensa. `cantidad < 0` retira defensa.
 
+## Regla de defensa y contraofensiva
+
+Si un ataque usa más del 80% de los zombies totales de la ciudad, los civiles lanzan una contraofensiva contra el sector infectado menos defendido.
+
+La contraofensiva baja `zombies_asignados`. Si la defensa llega a `0`, el sector vuelve a estado `libre`, porque los civiles recuperaron esa zona y se puede volver a disputar desde la UI.
+
 ## Probar API manualmente
 
 ```bash
@@ -121,5 +128,15 @@ Resolver un ataque:
 curl -X POST http://localhost:3000/api/ciudades/1/atacar \
   -H "Content-Type: application/json" \
   -d '{"hordaId":1,"sectorObjetivoId":6,"cantidadZombies":5}'
+```
+
+## Regla de tipos en la UI
+
+El backend solo permite atacar sectores cuyo tipo ya exista entre los sectores infectados de la ciudad. Por ejemplo: si solo tenés infectado un sector `comercial`, los sectores `sanitario`, `industrial`, `residencial` y `militar` quedan bloqueados.
+
+`ciudad.html` muestra esos sectores libres igual, pero deshabilitados y con un mensaje como:
+
+```txt
+Bloqueado: necesitás dominar un sector sanitario antes.
 ```
 
