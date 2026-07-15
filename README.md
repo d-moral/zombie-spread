@@ -100,3 +100,13 @@ curl -X POST http://localhost:3000/api/ciudades/1/atacar \
   -d '{"hordaId":1,"sectorObjetivoId":6,"cantidadZombies":5}'
 ```
 
+## Regla de tipos en la UI
+
+El backend solo permite atacar sectores cuyo tipo ya exista entre los sectores infectados de la ciudad. Por ejemplo: si solo tenés infectado un sector `comercial`, los sectores `sanitario`, `industrial`, `residencial` y `militar` quedan bloqueados.
+
+`ciudad.html` muestra esos sectores libres igual, pero deshabilitados y con un mensaje como:
+
+```txt
+Bloqueado: necesitás dominar un sector sanitario antes.
+```
+
