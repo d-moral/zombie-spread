@@ -897,16 +897,22 @@ main,
   color: #fff;
 }
 
-.dashboard-zones-row {
+.dashboard-zones-headers,
+.battlefield-content-grid {
   display: grid;
   grid-template-columns: minmax(220px, 300px) 1fr;
   gap: 40px;
   align-items: start;
-  margin-top: 100px;
 }
 
-.dashboard-col .dashboard__heading {
-  margin-left: 0; /* ya no necesita el offset de antes */
+.dashboard-zones-headers {
+  margin-top: 100px;
+  margin-bottom: 20px;
+}
+
+.dashboard-zones-headers .dashboard__heading,
+.dashboard-zones-headers .section-label {
+  margin-left: 0;
 }
 
 .dashboard__heading h1,
@@ -921,9 +927,6 @@ main,
   margin-top: 40px;
 }
 
-.zones-col .section-label {
-  margin-left: 0;
-}
 
 .stats-grid--vertical .stat-card {
   min-height: auto;
@@ -1000,10 +1003,8 @@ main,
 
 .battlefield-panel {
   min-height: 620px;
-  display: grid;
-  place-items: center;
   padding: 46px;
-  border-radius: 0 0 10px 10px;
+  border-radius: var(--radius);
   background:
     radial-gradient(circle at 12% 15%, rgba(255, 43, 43, 0.22), transparent 42%),
     radial-gradient(circle at 88% 85%, rgba(0, 0, 0, 0.7), transparent 55%),
@@ -2052,4 +2053,244 @@ input[type="range"]:disabled::-moz-range-thumb {
 .btn--invade:disabled::after {
   background: var(--line);
   box-shadow: none;
+}
+
+/* ==========================================================================
+   TACTICAL OBJECTIVES (ACCORDION)
+   ========================================================================== */
+
+.objectives-header {
+  margin-top: 66px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tactical-prefix {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  color: var(--danger-soft);
+  letter-spacing: 0.12em;
+}
+
+.objectives-header h2 {
+  margin: 0;
+  font-family: var(--font-condensed);
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  letter-spacing: 0.05em;
+  color: var(--text);
+  text-shadow: var(--shadow-red);
+}
+
+.objectives-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 120px;
+}
+
+.objective-item {
+  border-bottom: 1px solid var(--line);
+  padding-block: 28px;
+  background: transparent;
+  transition: background-color 0.25s ease;
+}
+
+.objective-item.is-active {
+  background: rgba(255, 43, 43, 0.02);
+}
+
+.objective-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  gap: 20px;
+}
+
+.objective-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+}
+
+.objective-number {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--muted);
+  opacity: 0.4;
+}
+
+.objective-name {
+  margin: 0;
+  font-family: var(--font-condensed);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  letter-spacing: 0.05em;
+  color: var(--text);
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.objective-item:hover .objective-name,
+.objective-item.is-active .objective-name {
+  color: var(--danger);
+  text-shadow: var(--shadow-red);
+}
+
+.objective-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.objective-status-badge {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 4px 14px;
+  border: 1px solid currentColor;
+}
+
+.objective-status-badge.en_juego {
+  color: var(--warning);
+}
+
+.objective-status-badge.conquistada {
+  color: var(--acid);
+}
+
+.objective-status-badge.contenida {
+  color: var(--muted);
+}
+
+.objective-toggle {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 8px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.objective-toggle[aria-expanded="true"] {
+  transform: rotate(180deg);
+  color: var(--danger);
+}
+
+.objective-details {
+  padding-top: 28px;
+  padding-left: 56px;
+  animation: slideDown 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.objective-details-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 40px;
+  align-items: center;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.detail-value {
+  font-family: var(--font-condensed);
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+.detail-value.risk-facil {
+  color: var(--acid);
+}
+
+.detail-value.risk-media {
+  color: var(--warning);
+}
+
+.detail-value.risk-dificil {
+  color: var(--danger-soft);
+}
+
+.detail-action {
+  justify-self: end;
+}
+
+.action-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--danger);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: color 0.2s ease, transform 0.2s ease;
+  padding-block: 8px;
+}
+
+.action-trigger:hover {
+  color: #ff5d65;
+  transform: translateX(6px);
+  text-shadow: var(--shadow-red);
+}
+
+.action-arrow {
+  font-size: 0.8rem;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .objective-title-row {
+    gap: 16px;
+  }
+  .objective-header-actions {
+    gap: 12px;
+  }
+  .objective-details {
+    padding-left: 20px;
+  }
+  .objective-details-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .detail-action {
+    justify-self: start;
+    margin-top: 10px;
+  }
+  .dashboard-zones-headers,
+  .battlefield-content-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .battlefield-panel {
+    padding: 24px;
+  }
 }
