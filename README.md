@@ -100,3 +100,8 @@ curl -X POST http://localhost:3000/api/ciudades/1/atacar \
   -d '{"hordaId":1,"sectorObjetivoId":6,"cantidadZombies":5}'
 ```
 
+## Nota sobre ciudades creadas desde Admin
+
+Crear una ciudad con `total_sectores = 10` no crea automáticamente 10 sectores en la base. Los sectores reales se cargan aparte desde el panel de administración.
+
+Si una ciudad todavía no tiene sectores cargados, `ciudad.html` muestra un aviso para ir al panel en vez de decir que la ciudad fue conquistada.
