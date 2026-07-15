@@ -5,51 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZombieSpread | Ciudad</title>
     <link rel="stylesheet" href="css/styles.css" />
-    <script type="module" src="js/ciudad.js" defer></script></head>
+    <script type="module" src="js/ciudad.js" defer></script>
+    <script src="js/navbar.js" defer></script>
+</head>
 <body>
-
-    <!--HEADER -->
-    <header class="site-header">
-        <a class="brand" href="index.html" aria-label="ZombieSpread inicio">
-            <img src="img/app-icon.png" alt="" class="brand__icon">
-            <span>
-                <strong>ZOMBIESPREAD</strong>
-                <small>SIMULADOR TÁCTICO</small>
-            </span>
-        </a>
-
-        <p class="team-note">TRABAJO GRUPAL · EQUIPO DINAMO</p>
-    
-        <nav class="main-nav" aria-label="Navegación principal">
-            <a href="index.html">Índice</a>
-            <a class="is-active" href="index.html#city-title">Ciudad</a>
-            <a href="historial.html">Historial</a>
-            <a href="admin.html">Panel de administración</a>
-        </nav>
-    </header>
+    <div id="navbar-container"></div>
 
     <main>
-        <section class="dashboard-zones-row">
+        <!-- Títulos alineados -->
+        <div class="dashboard-zones-headers">
             <!-- Columna izquierda: Registro -->
-            <div class="dashboard-col">
-                <div class="dashboard__heading">
-                    <span aria-hidden="true">▣</span>
-                    <h1 id="dashboard-title">Registro</h1>
-                </div>
-                <div id="stats-list" class="stats-grid stats-grid--vertical" aria-live="polite"></div>
+            <div class="dashboard__heading">
+                <span aria-hidden="true">▣</span>
+                <h1 id="dashboard-title">Registro</h1>
             </div>
 
             <!-- Columna derecha: Zonas libres -->
-            <div class="zones-col">
-                <div class="section-label section-label--danger">
-                    <span aria-hidden="true">💀</span>
-                    <h2 id="free-zones-title">Zonas libres</h2>
-                </div>
-                <div class="battlefield-panel image-panel">
-                    <div id="free-zones" class="zone-grid" aria-live="polite"></div>
-                </div>
+            <div class="section-label section-label--danger">
+                <span aria-hidden="true">💀</span>
+                <h2 id="free-zones-title">Zonas libres</h2>
             </div>
+        </div>
 
+        <!-- Panel de batalla con fondo e imagen táctica -->
+        <section class="battlefield-panel image-panel">
+            <div class="battlefield-content-grid">
+                <!-- Registro / Stats -->
+                <div id="stats-list" class="stats-grid stats-grid--vertical" aria-live="polite"></div>
+
+                <!-- Zonas libres / Grilla -->
+                <div id="free-zones" class="zone-grid" aria-live="polite"></div>
+            </div>
         </section>
 
         <!-- ciudad.html / Zonas dominadas: sectores infectados/conquistados.

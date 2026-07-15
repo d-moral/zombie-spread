@@ -6,26 +6,10 @@
     <title>ZombieSpread | Inicio</title>
     <link rel="stylesheet" href="css/styles.css" />
     <script type="module" src="js/index.js" defer></script>
+    <script src="js/navbar.js" defer></script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="index.html" aria-label="ZombieSpread inicio">
-        <img src="img/app-icon.png" alt="" class="brand__icon" />
-        <span>
-          <strong>ZOMBIESPREAD</strong>
-          <small>SIMULADOR TÁCTICO</small>
-        </span>
-      </a>
-
-      <p class="team-note">TRABAJO GRUPAL · EQUIPO DINAMO</p>
-
-      <nav class="main-nav" aria-label="Navegación principal">
-        <a class="is-active" href="index.html">Índice</a>
-        <a href="#city-title">Ciudad</a>
-        <a href="historial.html">Historial</a>
-        <a href="admin.html">Panel de administración</a>
-      </nav>
-    </header>
+    <div id="navbar-container"></div>
 
     <main>
       <section class="hero section-grid" aria-labelledby="hero-title">
@@ -85,12 +69,12 @@
       </section>
 
       <section class="selection-block" aria-labelledby="city-title">
-        <div class="section-pill">
-          <span aria-hidden="true">📍</span>
-          <h2 id="city-title">Elige tu ciudad</h2>
+        <div class="objectives-header">
+          <span class="tactical-prefix">SYS_REC_08 // DESIGNACIÓN DE OBJETIVOS</span>
+          <h2 id="city-title">SELECCIÓN DE OBJETIVOS</h2>
         </div>
 
-        <div id="city-list" class="card-grid" aria-live="polite"></div>
+        <div id="city-list" class="objectives-list" aria-live="polite"></div>
       </section>
     </main>
   </body>
