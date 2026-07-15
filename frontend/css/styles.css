@@ -1115,6 +1115,23 @@ main,
   letter-spacing: 0;
 }
 
+.zone-card--blocked {
+  border-color: rgba(240, 223, 67, 0.45);
+}
+
+.zone-card--blocked::before {
+  background: var(--warning);
+  opacity: 0.8;
+}
+
+.blocked-zone-message {
+  margin: -4px 0 0;
+  color: var(--warning);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
 /* Aviso de si la horda elegida es la mas conveniente para este ataque.
    Solo aparece cuando hay mas de una horda activa para comparar. */
 /* Selector reforzado (.attack-controls .horde-hint) para ganarle en

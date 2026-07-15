@@ -100,8 +100,13 @@ curl -X POST http://localhost:3000/api/ciudades/1/atacar \
   -d '{"hordaId":1,"sectorObjetivoId":6,"cantidadZombies":5}'
 ```
 
-## Nota sobre ciudades creadas desde Admin
+## Regla de tipos en la UI
 
-Crear una ciudad con `total_sectores = 10` no crea automáticamente 10 sectores en la base. Los sectores reales se cargan aparte desde el panel de administración.
+El backend solo permite atacar sectores cuyo tipo ya exista entre los sectores infectados de la ciudad. Por ejemplo: si solo tenés infectado un sector `comercial`, los sectores `sanitario`, `industrial`, `residencial` y `militar` quedan bloqueados.
 
-Si una ciudad todavía no tiene sectores cargados, `ciudad.html` muestra un aviso para ir al panel en vez de decir que la ciudad fue conquistada.
+`ciudad.html` muestra esos sectores libres igual, pero deshabilitados y con un mensaje como:
+
+```txt
+Bloqueado: necesitás dominar un sector sanitario antes.
+```
+
