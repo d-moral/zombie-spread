@@ -38,6 +38,7 @@ frontend/  HTML/CSS/JS estático servido por nginx
   - resolución de ataques;
   - victoria/derrota;
   - contraofensiva;
+  - recuperación de sectores si una contraofensiva los deja sin defensa;
   - actualización de ciudad, sector, horda y ataque;
   - estados de ciudad.
 - Docker Compose con servicios separados para DB, backend y frontend.
@@ -84,6 +85,12 @@ PostgreSQL ejecuta `db/schema.sql` y `db/seed.sql` solo cuando inicializa una ba
 docker compose down -v
 docker compose up --build
 ```
+
+## Regla de defensa y contraofensiva
+
+Si un ataque usa más del 80% de los zombies totales de la ciudad, los civiles lanzan una contraofensiva contra el sector infectado menos defendido.
+
+La contraofensiva baja `zombies_asignados`. Si la defensa llega a `0`, el sector vuelve a estado `libre`, porque los civiles recuperaron esa zona y se puede volver a disputar desde la UI.
 
 ## Probar API manualmente
 

@@ -23,7 +23,6 @@ const etiquetasOpciones = {
   comercial:   'Comercial',
   libre:       'Libre',
   infectado:   'Infectado',
-  erradicado:  'Erradicado',
 };
 
 function formatOption(value) {
@@ -70,8 +69,9 @@ const BATTLE_ICON_LOSE = '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www
 
 function showBattleResult(result) {
   const victoria = result.resultado === "victoria";
+  const recuperacion = result.contraofensiva?.sector_recuperado ? " y volvió a estar libre" : "";
   const contra = result.contraofensiva?.hubo
-    ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores.`
+    ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores${recuperacion}.`
     : "";
 
   battleIcon.className = `battle-result__icon ${victoria ? "win" : "lose"}`;
