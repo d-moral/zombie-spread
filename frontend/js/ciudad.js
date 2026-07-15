@@ -134,6 +134,11 @@ function zoneDetails(zone) {
 }
 
 function renderDominatedZones() {
+  if (currentState.sectores.length === 0) {
+    dominatedZonesList.innerHTML = '';
+    return;
+  }
+
   const dominatedZones = currentState.sectores.filter((sector) => sector.estado === 'infectado');
 
   dominatedZonesList.innerHTML = dominatedZones
@@ -223,13 +228,38 @@ function blockedTypeMessage(zone) {
 // Renderiza sectores libres. Cada ataque se envía al backend; el frontend no
 // decide victoria/derrota.
 function renderFreeZones() {
+  if (currentState.sectores.length === 0) {
+    freeZonesList.innerHTML = `
+      <article class="zone-card">
+        <div class="zone-card__header">
+          <span class="zone-card__icon-box" aria-hidden="true">
+            <span class="zone-card__icon">🧭</span>
+          </span>
+          <h3>Ciudad sin sectores cargados</h3>
+        </div>
+        <span class="zone-card__badge">Configurar ciudad</span>
+        <p class="muted-text">
+          Esta ciudad tiene ${escapeHtml(currentState.ciudad.total_sectores)} sectores declarados,
+          pero todavía no tiene zonas reales cargadas para jugar.
+        </p>
+        <p class="muted-text">Cargá sectores desde el panel de administración para poder invadirla.</p>
+        <div class="attack-controls">
+          <a class="btn btn--invade" href="admin.html">Ir al panel</a>
+        </div>
+      </article>
+    `;
+    return;
+  }
+
   const freeZones = currentState.sectores.filter(
     (sector) => sector.estado === "libre"
   );
 
   if (freeZones.length === 0) {
-    freeZonesList.innerHTML =
-      '<p class="muted-text">No quedan zonas libres. La ciudad fue conquistada.</p>';
+    const message = currentState.ciudad.estado === 'conquistada'
+      ? 'No quedan zonas libres. La ciudad fue conquistada.'
+      : 'No hay zonas libres disponibles para atacar en este momento.';
+    freeZonesList.innerHTML = `<p class="muted-text">${escapeHtml(message)}</p>`;
     return;
   }
 
