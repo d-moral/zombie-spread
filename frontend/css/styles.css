@@ -1115,19 +1115,21 @@ main,
 
 /* Aviso de si la horda elegida es la mas conveniente para este ataque.
    Solo aparece cuando hay mas de una horda activa para comparar. */
-.horde-hint {
+/* Selector reforzado (.attack-controls .horde-hint) para ganarle en
+   especificidad a ".zone-card p", que si no pisa el margen y el tamaño. */
+.attack-controls .horde-hint {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: -6px 0 0;
+  gap: 6px;
+  margin: -10px 0 0;
   font-family: var(--font-body);
-  font-size: 0.82rem;
-  line-height: 1.3;
+  font-size: 0.7rem;
+  line-height: 1.2;
 }
 
 .horde-hint__dot {
-  width: 9px;
-  height: 9px;
+  width: 6px;
+  height: 6px;
   flex-shrink: 0;
   border-radius: 50%;
 }
@@ -1194,6 +1196,24 @@ main,
 .attack-controls select:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* La "lucecita" alrededor del select: mismo criterio que el horde-hint de
+   abajo (verde = mejor horda, rojo = no es la mejor). */
+.attack-controls select[data-best="true"] {
+  border-color: var(--acid);
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+}
+
+.attack-controls select[data-best="true"]:hover,
+.attack-controls select[data-best="true"]:focus-visible {
+  border-color: var(--acid);
+  box-shadow: 0 0 14px rgba(57, 255, 20, 0.5);
+}
+
+.attack-controls select[data-best="false"] {
+  border-color: var(--danger-soft);
+  box-shadow: 0 0 8px rgba(255, 43, 43, 0.22);
 }
 
 .attack-controls select option {

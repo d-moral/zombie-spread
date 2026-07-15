@@ -200,6 +200,14 @@ function hordeHintMarkup(hordes, selectedHordeId) {
   `;
 }
 
+// Atributo data-best para pintar el propio <select> (verde/rojo), en el
+// mismo criterio que hordeHintMarkup. Vacio si no hay nada que comparar.
+function hordeBestAttr(hordes, selectedHordeId) {
+  if (hordes.length <= 1) return "";
+  const isBest = selectedHordeId === bestHordeId(hordes);
+  return `data-best="${isBest}"`;
+}
+
 // Renderiza sectores libres. Cada ataque se envía al backend; el frontend no
 // decide victoria/derrota.
 function renderFreeZones() {
@@ -228,7 +236,7 @@ function renderFreeZones() {
         <form class="attack-controls" data-attack-zone="${escapeAttribute(zone.id)}">
           <label>
             <span>Horda</span>
-            <select name="hordaId">${hordeOptions()}</select>
+            <select name="hordaId" ${hordeBestAttr(hordes, defaultHorde ? defaultHorde.id : null)}>${hordeOptions()}</select>
           </label>
           ${hordeHintMarkup(hordes, defaultHorde ? defaultHorde.id : null)}
 
@@ -291,7 +299,15 @@ freeZonesList.addEventListener("input", (event) => {
         }
       }
 
-      // Refresca el redondel verde/rojo segun la horda recien elegida.
+      // Refresca la lucecita del select y el texto de abajo segun la horda
+      // recien elegida (verde = mejor horda, rojo = no es la mejor).
+      if (hordes.length > 1) {
+        const isBest = hordeId === bestHordeId(hordes);
+        event.target.dataset.best = String(isBest);
+      } else {
+        delete event.target.dataset.best;
+      }
+
       const hintOld = form.querySelector(".horde-hint");
       if (hintOld) {
         hintOld.outerHTML = hordeHintMarkup(hordes, hordeId);
