@@ -83,27 +83,56 @@ main,
 }
 
 .site-header {
-  min-height: 235px;
+  min-height: 100px;
   display: grid;
-  grid-template-columns: minmax(340px, 460px) 1fr auto;
+  grid-template-columns: 1.2fr auto 1fr;
   align-items: center;
   gap: 32px;
-  border-bottom: 7px solid #252525;
+  border-bottom: 1px solid rgba(255, 90, 90, 0.12);
   position: relative;
-  z-index: 1;
+  z-index: 10;
+  padding-block: 20px;
+  margin-bottom: 40px;
+  background: linear-gradient(180deg, rgba(2, 3, 2, 0.95) 0%, rgba(2, 3, 2, 0) 100%);
 }
 
 .brand {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   width: fit-content;
 }
 
+.brand::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 24px;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(255, 43, 43, 0.08) 0%, rgba(255, 43, 43, 0) 70%);
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.3s ease;
+}
+
+.brand:hover::before {
+  background: radial-gradient(circle, rgba(255, 43, 43, 0.15) 0%, rgba(255, 43, 43, 0) 70%);
+}
+
 .brand__icon {
-  width: 68px;
-  height: 68px;
-  border-radius: 4px;
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 43, 43, 0.2);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.brand:hover .brand__icon {
+  transform: scale(1.03);
+  border-color: rgba(255, 43, 43, 0.5);
 }
 
 .brand strong {
@@ -117,49 +146,94 @@ main,
 
 .brand small {
   display: block;
-  margin-top: 10px;
-  color: var(--danger);
-  font-family: "Courier New", monospace;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.28em;
+  margin-top: 4px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  opacity: 0.85;
+  transition: color 0.3s ease, opacity 0.3s ease;
+}
+
+.brand:hover small {
+  color: var(--text);
+  opacity: 1;
 }
 
 .team-note {
   color: var(--muted);
-  font-family: "Courier New", monospace;
-  font-size: clamp(0.85rem, 1.6vw, 1.3rem);
-  letter-spacing: 0.22em;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.32em;
   text-align: center;
   white-space: nowrap;
+  opacity: 0.45;
+  margin: 0;
+  text-transform: uppercase;
 }
 
 .main-nav {
   justify-self: end;
-  align-self: start;
   display: flex;
-  gap: 36px;
-  padding-top: 26px;
-  font-family: Arial, sans-serif;
-  color: #a7a7a7;
-}
-
-.main-nav .is-active {
-  color: #fff;
-  font-weight: 800;
-}
-
-.main-nav a[aria-current="page"] {
-  color: #fff;
-  font-weight: 800;
+  align-items: center;
+  gap: 32px;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .main-nav a {
-  transition: color 0.15s ease;
+  position: relative;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 6px 2px;
+  transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.main-nav a::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--danger);
+  box-shadow: 0 0 8px rgba(255, 43, 43, 0.8);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .main-nav a:hover {
-  color: #fff;
+  color: var(--text);
+}
+
+.main-nav a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.main-nav .is-active {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.main-nav .is-active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.main-nav a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.main-nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 .site-header--page {
@@ -563,7 +637,8 @@ main,
 .zone-card {
   position: relative;
   overflow: hidden;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .zone-card::before {
@@ -578,6 +653,7 @@ main,
 .zone-card:hover {
   transform: translateY(-4px);
   border-color: var(--danger-soft);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 43, 43, 0.15);
 }
 
 .zone-card__header {
@@ -625,7 +701,8 @@ main,
 .zone-card__resistance-bar {
   color: var(--danger-soft);
   font-size: 1.05rem;
-  letter-spacing: 3px;
+  font-family: var(--font-display);
+  letter-spacing: 4px;
 }
 
 .card p,
@@ -944,17 +1021,36 @@ main,
   transform: translateY(30px);
 }
 
+/* La columna escalonada arranca 30px mas abajo: si el hover la llevara al
+   mismo -4px que la columna izquierda, el salto se ve brusco/asimetrico.
+   Se mantiene el mismo desplazamiento relativo (-4px) desde su posicion. */
+.zone-grid > :nth-child(2n):hover {
+  transform: translateY(26px);
+}
+
 .dominated-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 80px;
   padding: 0 40px 160px;
+}
+
+/* Mismo ancho de columna que el grid de 3 columnas de antes: siempre 3 por
+   fila, y si la ultima fila queda incompleta, se centra en vez de quedar
+   pegada a la izquierda (o de meter una 4ta columna de mas). */
+.dominated-grid > .zone-card {
+  flex: 1 1 calc((100% - 160px) / 3);
+  max-width: calc((100% - 160px) / 3);
+  min-width: 240px;
 }
 
 .zone-card {
   min-height: 185px;
   padding: 34px 36px 24px;
-  background: rgba(12, 18, 15, 0.96);
+  background:
+    radial-gradient(circle at 12% -10%, rgba(255, 43, 43, 0.07), transparent 46%),
+    linear-gradient(180deg, rgba(20, 27, 23, 0.96) 0%, rgba(12, 18, 15, 0.96) 100%);
 }
 
 .zone-card h3 {
@@ -962,7 +1058,9 @@ main,
 }
 
 .zone-card dl {
-  margin: 26px 0 0;
+  margin: 22px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 1.2rem;
   line-height: 1.45;
@@ -971,12 +1069,29 @@ main,
 
 .zone-card div {
   display: flex;
+  justify-content: space-between;
   gap: 6px;
 }
 
 .zone-card dt,
 .zone-card dd {
   margin: 0;
+}
+
+.zone-card dt::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  vertical-align: middle;
+}
+
+.zone-card dd {
+  color: var(--text);
+  font-weight: 700;
 }
 
 .zone-card .action-row {
@@ -987,6 +1102,8 @@ main,
   display: grid;
   gap: 14px;
   margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 
 .attack-controls label {
@@ -997,6 +1114,45 @@ main,
   letter-spacing: 0;
 }
 
+/* Aviso de si la horda elegida es la mas conveniente para este ataque.
+   Solo aparece cuando hay mas de una horda activa para comparar. */
+/* Selector reforzado (.attack-controls .horde-hint) para ganarle en
+   especificidad a ".zone-card p", que si no pisa el margen y el tamaño. */
+.attack-controls .horde-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -10px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
+.horde-hint__dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.horde-hint[data-best="true"] {
+  color: var(--acid);
+}
+
+.horde-hint[data-best="true"] .horde-hint__dot {
+  background: var(--acid);
+  box-shadow: var(--shadow-acid);
+}
+
+.horde-hint[data-best="false"] {
+  color: var(--danger-soft);
+}
+
+.horde-hint[data-best="false"] .horde-hint__dot {
+  background: var(--danger);
+  box-shadow: var(--shadow-red);
+}
+
 .attack-controls input,
 .attack-controls select {
   width: 100%;
@@ -1005,6 +1161,67 @@ main,
   border-radius: 12px;
   background: #050706;
   color: var(--text);
+}
+
+/* Select "Horda": se saca el look nativo del navegador y se reemplaza por
+   una flecha propia + tipografia del proyecto, en linea con los demas
+   controles del panel de ataque. */
+.attack-controls select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 42px;
+  background-color: #050706;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff2b2b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 13px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.attack-controls select:hover {
+  border-color: var(--danger-soft);
+}
+
+.attack-controls select:focus-visible {
+  outline: none;
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(255, 43, 43, 0.18);
+}
+
+.attack-controls select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* La "lucecita" alrededor del select: mismo criterio que el horde-hint de
+   abajo (verde = mejor horda, rojo = no es la mejor). */
+.attack-controls select[data-best="true"] {
+  border-color: var(--acid);
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+}
+
+.attack-controls select[data-best="true"]:hover,
+.attack-controls select[data-best="true"]:focus-visible {
+  border-color: var(--acid);
+  box-shadow: 0 0 14px rgba(57, 255, 20, 0.5);
+}
+
+.attack-controls select[data-best="false"] {
+  border-color: var(--danger-soft);
+  box-shadow: 0 0 8px rgba(255, 43, 43, 0.22);
+}
+
+.attack-controls select option {
+  background: #0c0f0d;
+  color: var(--text);
+  font-family: var(--font-body);
+  text-transform: none;
 }
 
 /* Feedback toast used by ciudad.html after the API attack action. */
@@ -1085,33 +1302,91 @@ main,
 
 .responsive-table {
   overflow-x: auto;
+  margin-top: 24px;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-family: Arial, sans-serif;
-  letter-spacing: 0;
-}
-
-th,
-td {
-  padding: 18px 16px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
 }
 
 th {
-  color: var(--danger-soft);
-  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-  font-size: 1.1rem;
-  letter-spacing: 0.05em;
+  padding: 16px 20px;
+  background: rgba(12, 18, 15, 0.4);
+  color: var(--danger);
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  border-bottom: 2px solid rgba(255, 43, 43, 0.2);
+  font-weight: 500;
+  text-align: left;
 }
 
 td {
-  color: #e8e8e4;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #e2e5e1;
+  vertical-align: middle;
+  text-align: left;
+}
+
+tr {
+  transition: background-color 0.2s ease;
+}
+
+tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.015);
+}
+
+td.vacio {
+  text-align: center;
+  padding: 32px;
+  color: var(--muted);
+  font-family: var(--font-display);
+}
+
+/* Table action buttons: Editar & Borrar */
+button[data-action="editar"],
+button[data-action="borrar"] {
+  min-width: 84px;
+  min-height: auto;
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  font-family: var(--font-display);
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+button[data-action="editar"] {
+  border: 1px solid rgba(255, 90, 90, 0.35);
+  background: transparent;
+  color: #ff5a5a;
+}
+
+button[data-action="editar"]:hover {
+  background: rgba(255, 90, 90, 0.1);
+  border-color: #ff5a5a;
+  transform: translateY(-1px);
+}
+
+button[data-action="borrar"] {
+  border: 1px solid rgba(255, 43, 43, 0.35);
+  background: transparent;
+  color: #ff4747;
+}
+
+button[data-action="borrar"]:hover {
+  background: rgba(255, 43, 43, 0.18);
+  border-color: #ff2b2b;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px rgba(255, 43, 43, 0.25);
 }
 
 .badge {
@@ -1140,83 +1415,187 @@ td {
   margin-bottom: 120px;
 }
 
-.admin-menu,
-.admin-workspace {
+.admin-menu {
   border-radius: var(--radius);
+}
+
+.admin-workspace {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: #090e0c;
+  padding: 40px;
+  box-shadow: 
+    0 0 0 1px rgba(255, 255, 255, 0.03), 
+    0 15px 40px rgba(0, 0, 0, 0.7),
+    inset 0 0 30px rgba(255, 43, 43, 0.02);
+  position: relative;
+  z-index: 1;
 }
 
 .admin-tabs {
   display: flex;
-  gap: 0;
-  margin-bottom: 0;
+  gap: 10px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 2;
+  padding-left: 24px; /* shifted right to avoid clipping the rounded corner */
 }
 
 .admin-tab {
-  padding: 12px 24px;
-  border: 2px solid var(--line);
+  padding: 14px 28px;
+  border: 1px solid var(--line);
   border-bottom: none;
-  border-radius: 8px 8px 0 0;
-  background: var(--surface);
-  color: var(--text);
+  border-radius: 10px 10px 0 0;
+  background: #060908;
+  color: var(--muted);
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
   cursor: pointer;
   text-transform: uppercase;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.admin-tab:hover {
+  color: var(--text);
+  background: #090e0c;
+  box-shadow: inset 0 2px 0 rgba(255, 90, 90, 0.3);
 }
 
 .admin-tab.is-active {
-  background: var(--danger-soft);
-  color: #fff;
+  color: var(--text);
+  background: #090e0c;
+  border-color: var(--line) var(--line) transparent var(--line);
+  box-shadow: inset 0 3px 0 var(--danger);
 }
 
 .admin-form {
-  margin-bottom: 34px;
-  padding: 26px;
-  border: 2px solid var(--line-soft);
-  border-radius: 22px;
-  background: rgba(0, 0, 0, 0.26);
+  margin-bottom: 48px;
+  padding: 36px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: rgba(12, 18, 15, 0.4);
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.admin-form h3 {
+  margin-top: 0;
+  margin-bottom: 24px;
+  font-family: var(--font-condensed);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  border-left: 3px solid var(--danger);
+  padding-left: 12px;
 }
 
 .admin-form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin: 22px 0;
+  gap: 24px;
+  margin: 24px 0 32px;
 }
 
 .admin-form label {
-  display: grid;
-  gap: 8px;
-  color: var(--muted);
-  font-family: Arial, sans-serif;
-  letter-spacing: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #b0b3ae;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .admin-form span {
   text-transform: uppercase;
 }
 
-.admin-form input,
+.admin-form input[type="text"],
+.admin-form input[type="number"],
 .admin-form select {
   width: 100%;
-  padding: 14px 16px;
-  border: 2px solid var(--line);
-  border-radius: 14px;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: #050706;
   color: var(--text);
-  font: inherit;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  transition: all 0.25s ease;
+}
+
+.admin-form select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff5d65' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.admin-form input:hover,
+.admin-form select:hover {
+  border-color: rgba(255, 43, 43, 0.3);
+  background: #080b09;
+}
+
+.admin-form input:focus,
+.admin-form select:focus {
+  outline: none;
+  border-color: var(--danger);
+  background: #0c120f;
+  box-shadow: 0 0 8px rgba(255, 43, 43, 0.15);
 }
 
 .admin-form input[type="checkbox"] {
-  width: auto;
-  justify-self: start;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--danger);
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+/* Form CTA submit button */
+.admin-form .btn[type="submit"] {
+  background: linear-gradient(135deg, #a71d1d 0%, #730808 100%);
+  border: 1px solid #c12935;
+  border-radius: 8px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 14px 28px;
+  height: auto;
+  min-height: 48px;
+  box-shadow: 0 4px 12px rgba(255, 43, 43, 0.2);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.admin-form .btn[type="submit"]:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #c12935 0%, #8f1c1c 100%);
+  border-color: #ff4747;
+  box-shadow: 0 6px 16px rgba(255, 43, 43, 0.4);
+}
+
+.admin-form .btn[type="submit"]:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(255, 43, 43, 0.2);
 }
 
 .muted-text {
   margin: 8px 0 0;
   color: var(--muted);
-  font-family: Arial, sans-serif;
-  letter-spacing: 0;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
 }
 
+/* ==========================================================================
 /* ==========================================================================
    RESPONSIVE
    Compartido por todas las páginas.
@@ -1299,9 +1678,13 @@ td {
 
   .card-grid,
   .difficulty-grid,
-  .stats-grid,
-  .dominated-grid {
+  .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dominated-grid > .zone-card {
+    flex-basis: calc((100% - 80px) / 2);
+    max-width: calc((100% - 80px) / 2);
   }
 
   .admin-layout {
@@ -1357,9 +1740,13 @@ td {
   .difficulty-grid,
   .stats-grid,
   .zone-grid,
-  .dominated-grid,
   .admin-form__grid {
     grid-template-columns: 1fr;
+  }
+
+  .dominated-grid > .zone-card {
+    flex-basis: 100%;
+    max-width: 100%;
   }
 
   .table-panel__header {
@@ -1491,4 +1878,178 @@ input[type="range"]:disabled::-moz-range-thumb {
   border-color: var(--line);
   box-shadow: none;
   cursor: not-allowed;
+}
+
+/* ==========================================================================
+   MODAL DE RESULTADO DE BATALLA
+   Overlay + tarjeta que aparece al terminar un ataque (victoria / derrota).
+   Reusa los tokens del proyecto y el boton .btn; no modifica estilos existentes.
+   ========================================================================== */
+
+.battle-result {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(2, 3, 2, 0.82);
+  backdrop-filter: blur(4px);
+  animation: battleFade 0.25s ease;
+}
+
+.battle-result[hidden] { display: none; }
+
+@keyframes battleFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes battleRise {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.battle-result__card {
+  width: min(460px, 100%);
+  padding: clamp(32px, 5vw, 48px);
+  text-align: center;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  animation: battleRise 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.battle-result__icon {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+
+.battle-result__icon svg { width: 46px; height: 46px; }
+.battle-result__icon.win  { color: var(--danger); background: rgba(255, 43, 43, 0.10); }
+.battle-result__icon.lose { color: var(--muted);  background: rgba(139, 141, 136, 0.12); }
+
+.battle-result__title {
+  font-family: var(--font-condensed);
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  line-height: 1.05;
+  margin-bottom: 16px;
+}
+
+.battle-result__title.win  { color: var(--danger); text-shadow: var(--shadow-red); }
+.battle-result__title.lose { color: var(--text); }
+
+.battle-result__msg {
+  max-width: 340px;
+  margin: 0 auto 32px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+.battle-result__btn { min-width: 180px; }
+
+.battle-result__btn--lose {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.battle-result__btn--lose:hover,
+.battle-result__btn--lose:focus-visible {
+  background: var(--surface-strong);
+  border-color: var(--muted);
+}
+
+
+/* ==========================================================================
+   ZONE CARD — icono en caja y boton de invadir de dos tonos
+   Extiende el zone-card existente para el panel de ataque, reusando tokens
+   (mismo font-condensed/font-display, --danger, --line, --surface-strong).
+   No modifica el .btn base (se usa en otras paginas): solo agrega .btn--invade.
+   ========================================================================== */
+
+.zone-card__icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(155deg, var(--surface-strong) 0%, #0a0d0b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 -6px 12px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zone-card:hover .zone-card__icon-box {
+  border-color: rgba(255, 43, 43, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 14px rgba(255, 43, 43, 0.18);
+}
+
+.resistance-bar__filled {
+  color: var(--danger);
+  text-shadow: 0 0 8px rgba(255, 43, 43, 0.65);
+}
+
+.resistance-bar__empty {
+  color: var(--line);
+}
+
+.btn--invade {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 74px 10px 22px;
+  border-radius: 10px;
+  justify-content: flex-start;
+  text-align: left;
+  background: linear-gradient(180deg, #8a1414 0%, var(--danger-dark) 60%);
+  box-shadow: 0 10px 20px rgba(115, 8, 8, 0.35);
+}
+
+.btn--invade:hover,
+.btn--invade:focus-visible {
+  box-shadow: 0 12px 26px rgba(255, 43, 43, 0.3);
+}
+
+.btn--invade::after {
+  content: "\25B6";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ff4747 0%, var(--danger) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 12px rgba(255, 43, 43, 0.55);
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.btn--invade:hover::after,
+.btn--invade:focus-visible::after {
+  background: linear-gradient(180deg, #ff6b6b 0%, #ff4747 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 18px rgba(255, 43, 43, 0.8);
+}
+
+.btn--invade:disabled {
+  box-shadow: none;
+}
+
+.btn--invade:disabled::after {
+  background: var(--line);
+  box-shadow: none;
 }

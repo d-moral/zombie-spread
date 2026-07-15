@@ -44,7 +44,9 @@ function tipoIcon(tipo) {
 
 function resistanceBar(level) {
   const capped = Math.max(0, Math.min(5, Number(level) || 0));
-  return '●'.repeat(capped) + '○'.repeat(5 - capped);
+  const filled = '■'.repeat(capped);
+  const empty = '□'.repeat(5 - capped);
+  return `<span class="resistance-bar__filled">${filled}</span><span class="resistance-bar__empty">${empty}</span>`;
 }
 
 function showToast(message) {
@@ -56,6 +58,52 @@ function showToast(message) {
   }, 5200);
 }
 
+// ─── Modal con el resultado de la batalla (victoria / derrota) ─────────────────
+const battleModal = document.getElementById("battle-result");
+const battleIcon = document.getElementById("battle-result-icon");
+const battleTitle = document.getElementById("battle-result-title");
+const battleMsg = document.getElementById("battle-result-msg");
+const battleClose = document.getElementById("battle-result-close");
+
+const BATTLE_ICON_WIN = '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 24.5L20.5 32L35 17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BATTLE_ICON_LOSE = '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 16L32 32M32 16L16 32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
+
+function showBattleResult(result) {
+  const victoria = result.resultado === "victoria";
+  const contra = result.contraofensiva?.hubo
+    ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores.`
+    : "";
+
+  battleIcon.className = `battle-result__icon ${victoria ? "win" : "lose"}`;
+  battleIcon.innerHTML = victoria ? BATTLE_ICON_WIN : BATTLE_ICON_LOSE;
+
+  battleTitle.className = `battle-result__title ${victoria ? "win" : "lose"}`;
+  battleTitle.textContent = victoria ? "¡Ganaste esta batalla!" : "No fue suficiente";
+
+  battleMsg.textContent =
+    (victoria
+      ? "La población conquistada se sumó a tu horda. Ahora sigue tus órdenes."
+      : "No tenías los hombres necesarios para tomar la ciudad. Ahora se hizo más fuerte.") + contra;
+
+  battleClose.className = `btn battle-result__btn ${victoria ? "" : "battle-result__btn--lose"}`.trim();
+  battleClose.textContent = victoria ? "Continuar" : "Retirarse";
+
+  battleModal.hidden = false;
+  battleClose.focus();
+}
+
+function hideBattleResult() {
+  battleModal.hidden = true;
+}
+
+battleClose.addEventListener("click", hideBattleResult);
+battleModal.addEventListener("click", (event) => {
+  if (event.target === battleModal) hideBattleResult();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !battleModal.hidden) hideBattleResult();
+});
+
 function activeHordes() {
   return currentState.hordas.filter((horda) => horda.estado === 'activa' && horda.cantidad_zombies > 0);
 }
@@ -63,7 +111,9 @@ function activeHordes() {
 function zoneHeader(zone) {
   return `
     <div class="zone-card__header">
-      <span class="zone-card__icon" aria-hidden="true">${tipoIcon(zone.tipo)}</span>
+      <span class="zone-card__icon-box" aria-hidden="true">
+        <span class="zone-card__icon">${tipoIcon(zone.tipo)}</span>
+      </span>
       <h3>${escapeHtml(zone.nombre)}</h3>
     </div>
     <span class="zone-card__badge">${escapeHtml(formatOption(zone.tipo))}</span>
@@ -126,6 +176,38 @@ function hordeOptions() {
     .join('');
 }
 
+// La horda con mayor nivel_infeccion siempre da mas poder de ataque para la
+// misma cantidad de zombies (poderAtaque = nivel_infeccion * cantidadZombies),
+// asi que es la mas conveniente para atacar, sea cual sea el objetivo.
+function bestHordeId(hordes) {
+  if (hordes.length === 0) return null;
+  return hordes.reduce((best, h) => (h.nivel_infeccion > best.nivel_infeccion ? h : best), hordes[0]).id;
+}
+
+// Redondel verde/rojo que avisa si la horda elegida es la mas conveniente.
+// Solo tiene sentido mostrarlo cuando hay mas de una horda para comparar.
+function hordeHintMarkup(hordes, selectedHordeId) {
+  if (hordes.length <= 1) return "";
+  const isBest = selectedHordeId === bestHordeId(hordes);
+  const texto = isBest
+    ? "Esta es la mejor horda para realizar el ataque."
+    : "Esta no es la mejor horda para realizar este ataque.";
+  return `
+    <p class="horde-hint" data-best="${isBest}">
+      <span class="horde-hint__dot" aria-hidden="true"></span>
+      <span>${texto}</span>
+    </p>
+  `;
+}
+
+// Atributo data-best para pintar el propio <select> (verde/rojo), en el
+// mismo criterio que hordeHintMarkup. Vacio si no hay nada que comparar.
+function hordeBestAttr(hordes, selectedHordeId) {
+  if (hordes.length <= 1) return "";
+  const isBest = selectedHordeId === bestHordeId(hordes);
+  return `data-best="${isBest}"`;
+}
+
 // Renderiza sectores libres. Cada ataque se envía al backend; el frontend no
 // decide victoria/derrota.
 function renderFreeZones() {
@@ -154,8 +236,9 @@ function renderFreeZones() {
         <form class="attack-controls" data-attack-zone="${escapeAttribute(zone.id)}">
           <label>
             <span>Horda</span>
-            <select name="hordaId">${hordeOptions()}</select>
+            <select name="hordaId" ${hordeBestAttr(hordes, defaultHorde ? defaultHorde.id : null)}>${hordeOptions()}</select>
           </label>
+          ${hordeHintMarkup(hordes, defaultHorde ? defaultHorde.id : null)}
 
           <div class="slider-container">
             <div class="slider-header">
@@ -171,8 +254,8 @@ function renderFreeZones() {
               : ""
           }
 
-          <button class="btn" type="submit" ${hasActiveHordes ? "" : "disabled"}>
-            Invadir
+          <button class="btn btn--invade" type="submit" ${hasActiveHordes ? "" : "disabled"}>
+            Invadir esta ciudad
           </button>
         </form>
       </article>
@@ -206,7 +289,7 @@ freeZonesList.addEventListener("input", (event) => {
       if (selectedHorde && slider) {
         const maxVal = selectedHorde.cantidad_zombies;
         slider.max = maxVal;
-        
+
         // Clamp value if current value exceeds the new max
         if (Number(slider.value) > maxVal) {
           slider.value = maxVal;
@@ -214,6 +297,20 @@ freeZonesList.addEventListener("input", (event) => {
         if (display) {
           display.textContent = slider.value;
         }
+      }
+
+      // Refresca la lucecita del select y el texto de abajo segun la horda
+      // recien elegida (verde = mejor horda, rojo = no es la mejor).
+      if (hordes.length > 1) {
+        const isBest = hordeId === bestHordeId(hordes);
+        event.target.dataset.best = String(isBest);
+      } else {
+        delete event.target.dataset.best;
+      }
+
+      const hintOld = form.querySelector(".horde-hint");
+      if (hintOld) {
+        hintOld.outerHTML = hordeHintMarkup(hordes, hordeId);
       }
     }
   }
@@ -240,16 +337,8 @@ freeZonesList.addEventListener("submit", async (event) => {
       cantidadZombies,
     });
 
-    const contraMessage = result.contraofensiva?.hubo
-      ? ` Contraofensiva: ${result.contraofensiva.sector_nombre} perdió ${result.contraofensiva.bajas_zombies} zombies defensores.`
-      : "";
-
-    showToast(
-      result.resultado === "victoria"
-        ? `Victoria: ${result.ataque.notas}${contraMessage}`
-        : `Derrota: ${result.ataque.notas}${contraMessage}`,
-    );
     await loadState();
+    showBattleResult(result);
   } catch (error) {
     showToast(error.message);
   }
