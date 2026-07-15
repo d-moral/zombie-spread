@@ -1107,12 +1107,64 @@ main,
   border-top: 1px solid var(--line);
 }
 
-.attack-controls label {
+.attack-controls label,
+.defense-controls label {
   display: grid;
   gap: 6px;
   color: var(--muted);
   font-family: Arial, sans-serif;
   letter-spacing: 0;
+}
+
+.defense-controls {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.defense-controls input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #050706;
+  color: var(--text);
+  font-family: var(--font-display);
+}
+
+.defense-controls input:focus-visible {
+  outline: none;
+  border-color: var(--acid);
+  box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.16);
+}
+
+.defense-controls__hint {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.defense-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.btn--defense {
+  border-color: rgba(57, 255, 20, 0.45);
+  background: linear-gradient(180deg, #1b6a18 0%, #0f3d12 70%);
+  box-shadow: 0 10px 20px rgba(57, 255, 20, 0.12);
+}
+
+.btn--defense:hover,
+.btn--defense:focus-visible {
+  border-color: var(--acid);
+  background: #1f7a1c;
+  box-shadow: 0 0 16px rgba(57, 255, 20, 0.22);
 }
 
 .zone-card--blocked {

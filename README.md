@@ -86,6 +86,29 @@ docker compose down -v
 docker compose up --build
 ```
 
+## Defensa de sectores
+
+Los sectores infectados pueden tener zombies asignados como defensa (`zombies_asignados`). Esa defensa protege la zona frente a contraofensivas civiles.
+
+En `ciudad.html`, cada zona dominada permite:
+
+- **Asignar** zombies desde la reserva libre de la ciudad (`ciudad.zombies_disponibles`) hacia la defensa del sector.
+- **Retirar** zombies desde la defensa del sector y devolverlos a la reserva libre de la ciudad.
+
+La acción usa:
+
+```txt
+POST /api/ciudades/:id/redistribuir
+```
+
+Body:
+
+```json
+{ "sectorId": 1, "cantidad": 5 }
+```
+
+`cantidad > 0` asigna defensa. `cantidad < 0` retira defensa.
+
 ## Regla de defensa y contraofensiva
 
 Si un ataque usa más del 80% de los zombies totales de la ciudad, los civiles lanzan una contraofensiva contra el sector infectado menos defendido.

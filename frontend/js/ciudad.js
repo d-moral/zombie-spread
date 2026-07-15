@@ -1,4 +1,4 @@
-import { atacarCiudad, getEstadoCiudad } from "./api.js";
+import { atacarCiudad, getEstadoCiudad, redistribuirCiudad } from "./api.js";
 import { escapeAttribute, escapeHtml } from "./html.js";
 
 // Trae el id de la ciudad de la URL
@@ -133,6 +133,36 @@ function zoneDetails(zone) {
   `;
 }
 
+function defenseControls(zone) {
+  const availableZombies = currentState.ciudad.zombies_disponibles;
+  const assignedZombies = zone.zombies_asignados;
+  const maxValue = Math.max(availableZombies, assignedZombies, 1);
+  const defaultValue = Math.min(5, maxValue);
+
+  return `
+    <form class="defense-controls" data-defense-zone="${escapeAttribute(zone.id)}">
+      <div class="slider-container">
+        <div class="slider-header">
+          <span>Ajustar defensa</span>
+          <span class="zombie-count-display">${escapeHtml(defaultValue)}</span>
+        </div>
+        <input name="cantidad" type="range" min="1" max="${escapeAttribute(maxValue)}" step="1" value="${escapeAttribute(defaultValue)}">
+      </div>
+      <p class="defense-controls__hint">
+        Reserva ciudad: ${escapeHtml(availableZombies)} Z · Defensa actual: ${escapeHtml(assignedZombies)} Z
+      </p>
+      <div class="defense-actions">
+        <button class="btn btn--defense" type="submit" data-defense-action="asignar" ${availableZombies > 0 ? "" : "disabled"}>
+          Asignar
+        </button>
+        <button class="btn btn--ghost" type="submit" data-defense-action="retirar" ${assignedZombies > 0 ? "" : "disabled"}>
+          Retirar
+        </button>
+      </div>
+    </form>
+  `;
+}
+
 function renderDominatedZones() {
   if (currentState.sectores.length === 0) {
     dominatedZonesList.innerHTML = '';
@@ -141,11 +171,17 @@ function renderDominatedZones() {
 
   const dominatedZones = currentState.sectores.filter((sector) => sector.estado === 'infectado');
 
+  if (dominatedZones.length === 0) {
+    dominatedZonesList.innerHTML = '<p class="muted-text">Todavía no hay zonas dominadas para defender.</p>';
+    return;
+  }
+
   dominatedZonesList.innerHTML = dominatedZones
     .map((zone) => `
       <article class="zone-card">
         ${zoneHeader(zone)}
         ${zoneDetails(zone)}
+        ${defenseControls(zone)}
       </article>
     `)
     .join('');
@@ -366,6 +402,82 @@ freeZonesList.addEventListener("input", (event) => {
       if (hintOld) {
         hintOld.outerHTML = hordeHintMarkup(hordes, hordeId);
       }
+    }
+  }
+});
+
+dominatedZonesList.addEventListener("input", (event) => {
+  if (event.target.name !== "cantidad") return;
+
+  const container = event.target.closest(".slider-container");
+  if (!container) return;
+
+  const display = container.querySelector(".zombie-count-display");
+  if (display) {
+    display.textContent = event.target.value;
+  }
+});
+
+dominatedZonesList.addEventListener("submit", async (event) => {
+  const form = event.target.closest("[data-defense-zone]");
+  if (!form) return;
+  event.preventDefault();
+
+  if (form.dataset.submitting === "true") return;
+
+  const formData = new FormData(form);
+  const sectorId = Number(form.dataset.defenseZone);
+  const rawCantidad = Number(formData.get("cantidad"));
+  const action = event.submitter?.dataset.defenseAction ?? "asignar";
+  const zone = currentState.sectores.find((sector) => sector.id === sectorId);
+
+  if (!zone) {
+    showToast("No se encontró el sector a defender");
+    return;
+  }
+
+  if (!Number.isInteger(rawCantidad) || rawCantidad <= 0) {
+    showToast("La cantidad de defensa debe ser un entero mayor a 0");
+    return;
+  }
+
+  if (action !== "asignar" && action !== "retirar") {
+    showToast("Elegí si querés asignar o retirar defensa");
+    return;
+  }
+
+  const limite = action === "asignar"
+    ? currentState.ciudad.zombies_disponibles
+    : zone.zombies_asignados;
+
+  if (rawCantidad > limite) {
+    showToast(action === "asignar"
+      ? `Solo tenés ${limite} zombies disponibles para asignar`
+      : `Este sector solo tiene ${limite} zombies asignados`);
+    return;
+  }
+
+  const cantidad = action === "retirar" ? -rawCantidad : rawCantidad;
+  const buttons = [...form.querySelectorAll("button")];
+  const previousButtonStates = buttons.map((button) => button.disabled);
+
+  try {
+    form.dataset.submitting = "true";
+    buttons.forEach((button) => {
+      button.disabled = true;
+    });
+
+    await redistribuirCiudad(cityId, { sectorId, cantidad });
+    await loadState();
+    showToast(action === "asignar" ? "Defensa reforzada" : "Defensa devuelta a la reserva");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    if (form.isConnected) {
+      delete form.dataset.submitting;
+      buttons.forEach((button, index) => {
+        button.disabled = previousButtonStates[index];
+      });
     }
   }
 });
