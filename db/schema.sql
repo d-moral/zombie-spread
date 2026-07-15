@@ -3,7 +3,7 @@
 CREATE TYPE dificultad_ciudad AS ENUM ('facil', 'media', 'dificil');
 CREATE TYPE estado_ciudad AS ENUM ('en_juego', 'conquistada', 'contenida');
 CREATE TYPE tipo_sector AS ENUM ('residencial', 'industrial', 'militar', 'sanitario', 'comercial');
-CREATE TYPE estado_sector AS ENUM ('libre', 'infectado', 'erradicado');
+CREATE TYPE estado_sector AS ENUM ('libre', 'infectado');
 CREATE TYPE estado_horda AS ENUM ('activa', 'erradicada');
 CREATE TYPE resultado_ataque AS ENUM ('victoria', 'derrota');
 
