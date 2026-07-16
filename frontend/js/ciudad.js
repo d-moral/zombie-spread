@@ -152,10 +152,10 @@ function defenseControls(zone) {
         Reserva ciudad: ${escapeHtml(availableZombies)} Z · Defensa actual: ${escapeHtml(assignedZombies)} Z
       </p>
       <div class="defense-actions">
-        <button class="btn btn--defense" type="submit" data-defense-action="asignar" ${availableZombies > 0 ? "" : "disabled"}>
+        <button class="btn btn--assign" type="submit" data-defense-action="asignar" ${availableZombies > 0 ? "" : "disabled"}>
           Asignar
         </button>
-        <button class="btn btn--ghost" type="submit" data-defense-action="retirar" ${assignedZombies > 0 ? "" : "disabled"}>
+        <button class="btn btn--retract" type="submit" data-defense-action="retirar" ${assignedZombies > 0 ? "" : "disabled"}>
           Retirar
         </button>
       </div>
