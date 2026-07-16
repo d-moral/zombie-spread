@@ -1,4 +1,5 @@
-const BASE_URL = 'https://zombiespread.onrender.com/api'
+const DEV = '__DEV__' === 'true'
+const BASE_URL = DEV ? 'http://localhost:3000/api' : 'https://zombiespread.onrender.com/api'
 
 // ─── CIUDADES ───────────────────────────────────────────
 
