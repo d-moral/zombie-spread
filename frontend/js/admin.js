@@ -351,9 +351,9 @@ function renderPagination(pagination) {
   }
 
   adminPagination.innerHTML = `
-    <button class="btn btn--ghost" type="button" data-page-action="prev" ${pagination.page <= 1 ? 'disabled' : ''}>Anterior</button>
+    <button class="btn" type="button" data-page-action="prev" ${pagination.page <= 1 ? 'disabled' : ''}>Anterior</button>
     <span>Página ${escapeHtml(pagination.page)} de ${escapeHtml(pagination.totalPages)} · ${escapeHtml(pagination.total)} registros</span>
-    <button class="btn btn--ghost" type="button" data-page-action="next" ${pagination.page >= pagination.totalPages ? 'disabled' : ''}>Siguiente</button>
+    <button class="btn" type="button" data-page-action="next" ${pagination.page >= pagination.totalPages ? 'disabled' : ''}>Siguiente</button>
   `
 }
 
@@ -466,7 +466,6 @@ tableBody.addEventListener('click', async (event) => {
   const { id, action } = btn.dataset
 
   if (action === 'borrar') {
-    if (!confirm('¿Seguro que querés borrar este registro?')) return
     try {
       await deleteResource(currentConfig.endpoint, id)
       await refreshLookups(currentConfig)
