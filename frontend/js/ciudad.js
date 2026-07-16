@@ -67,6 +67,13 @@ const battleClose = document.getElementById("battle-result-close");
 const BATTLE_ICON_WIN = '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 24.5L20.5 32L35 17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const BATTLE_ICON_LOSE = '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 16L32 32M32 16L16 32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
 
+const victorySummary = document.getElementById("victory-summary");
+const victorySummaryContent = document.getElementById("victory-summary-content");
+
+let victoryHandled = false;   // evita que el popup se dispare de nuevo en cada re-render
+let isGameOverModal = false;  // distingue "resultado de un ataque" de "fin de partida"
+
+
 function showBattleResult(result) {
   const victoria = result.resultado === "victoria";
   const recuperacion = result.contraofensiva?.sector_recuperado ? " y volvió a estar libre" : "";
@@ -94,6 +101,64 @@ function showBattleResult(result) {
 
 function hideBattleResult() {
   battleModal.hidden = true;
+  if (isGameOverModal) {
+    isGameOverModal = false;
+    renderVictorySummary();
+  }
+}
+
+function showGameOverVictory() {
+  isGameOverModal = true;
+
+  battleIcon.className = "battle-result__icon win";
+  battleIcon.innerHTML = BATTLE_ICON_WIN;
+
+  battleTitle.className = "battle-result__title win";
+  battleTitle.textContent = "¡Ganaste!";
+
+  battleMsg.textContent = "La ciudad fue completamente conquistada. No queda ningún sector libre.";
+
+  battleClose.className = "btn battle-result__btn";
+  battleClose.textContent = "Ver resumen final";
+
+  battleModal.hidden = false;
+  battleClose.focus();
+}
+
+function renderVictorySummary() {
+  const { resumen, ataques, ciudad } = currentState;
+
+  const victorias = ataques.filter((a) => a.resultado === 'victoria').length;
+  const derrotas = ataques.filter((a) => a.resultado === 'derrota').length;
+  const contraofensivas = ataques.filter((a) => a.es_contraofensiva).length;
+
+  const stats = [
+    { label: 'Sectores conquistados', value: resumen.sectores_infectados },
+    { label: 'Ataques totales', value: ataques.length },
+    { label: 'Victorias', value: victorias },
+    { label: 'Derrotas', value: derrotas },
+    { label: 'Contraofensivas sufridas', value: contraofensivas },
+    { label: 'Zombies en pie', value: resumen.zombies_en_hordas + ciudad.zombies_disponibles },
+  ];
+
+  victorySummaryContent.innerHTML = stats
+    .map((s) => `
+      <div class="victory-summary__stat">
+        <strong>${escapeHtml(s.value)}</strong>
+        <span>${escapeHtml(s.label)}</span>
+      </div>
+    `)
+    .join('');
+
+  victorySummary.hidden = false;
+}
+
+function checkVictory() {
+  const gano = currentState.ciudad.estado === 'conquistada';
+  if (!gano || victoryHandled) return;
+  victoryHandled = true;
+  document.body.classList.add("city-conquered");
+  showGameOverVictory();
 }
 
 battleClose.addEventListener("click", hideBattleResult);
@@ -206,6 +271,7 @@ async function loadState() {
   renderStats();
   renderFreeZones();
   renderDominatedZones();
+  checkVictory();
 }
 
 function hordeOptions() {
@@ -290,14 +356,6 @@ function renderFreeZones() {
   const freeZones = currentState.sectores.filter(
     (sector) => sector.estado === "libre"
   );
-
-  if (freeZones.length === 0) {
-    const message = currentState.ciudad.estado === 'conquistada'
-      ? 'No quedan zonas libres. La ciudad fue conquistada.'
-      : 'No hay zonas libres disponibles para atacar en este momento.';
-    freeZonesList.innerHTML = `<p class="muted-text">${escapeHtml(message)}</p>`;
-    return;
-  }
 
   const hordes = activeHordes();
   const hasActiveHordes = hordes.length > 0;
