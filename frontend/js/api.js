@@ -218,12 +218,20 @@ export async function atacarCiudad(id, data) {
   return body
 }
 
-// Redistribuye zombies entre sectores infectados. data = { distribuciones: [{ sectorId, cantidad }] }
-export async function redistribuir(id, data) {
+// Redistribuye zombies entre el pool de ciudad y la defensa de un sector.
+// data = { sectorId, cantidad } donde cantidad > 0 asigna defensa y cantidad < 0 retira defensa.
+export async function redistribuirCiudad(id, data) {
   const res = await fetch(`${BASE_URL}/ciudades/${id}/redistribuir`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   })
-  return res.json()
+
+  const body = await res.json()
+
+  if (!res.ok) {
+    throw new Error(body.error ?? 'Error al redistribuir zombies')
+  }
+
+  return body
 }

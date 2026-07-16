@@ -1,11 +1,23 @@
 import pool from '../db.js'
 import { resolverAtaque } from '../services/motor.js'
+import { getPagination, paginatedResponse } from '../utils/pagination.js'
 
-// GET /api/ciudades → trae todas las ciudades
+// GET /api/ciudades → trae todas las ciudades. Acepta page/limit para admin.
 export const getCiudades = async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM ciudad ORDER BY id')
-        res.json(result.rows)
+        const pagination = getPagination(req.query)
+
+        if (!pagination.hasPagination) {
+            const result = await pool.query('SELECT * FROM ciudad ORDER BY id')
+            return res.json(result.rows)
+        }
+
+        const [result, countResult] = await Promise.all([
+            pool.query('SELECT * FROM ciudad ORDER BY id LIMIT $1 OFFSET $2', [pagination.limit, pagination.offset]),
+            pool.query('SELECT COUNT(*)::int AS total FROM ciudad'),
+        ])
+
+        return res.json(paginatedResponse(result.rows, countResult.rows[0].total, pagination))
     } catch (error) {
         res.status(500).json({ error: 'Error al obtener ciudades' })
     }
@@ -76,6 +88,22 @@ export const getEstadoCiudad = async (req, res) => {
     }
 }
 
+function validarDatosCiudad({ nombre, total_sectores, zombies_disponibles }) {
+    if (!nombre || String(nombre).trim() === '') {
+        return 'El nombre de la ciudad es obligatorio.'
+    }
+
+    if (!Number.isInteger(Number(total_sectores)) || Number(total_sectores) < 1) {
+        return 'El total de sectores debe ser un entero mayor o igual a 1.'
+    }
+
+    if (!Number.isInteger(Number(zombies_disponibles)) || Number(zombies_disponibles) < 0) {
+        return 'Los zombies disponibles deben ser un entero mayor o igual a 0.'
+    }
+
+    return null
+}
+
 // POST /api/ciudades → crea una ciudad nueva
 export const createCiudad = async (req, res) => {
     try {
@@ -87,6 +115,11 @@ export const createCiudad = async (req, res) => {
             dificultad_global = 'media',
             zombies_disponibles = 0,
         } = req.body
+
+        const validationError = validarDatosCiudad({ nombre, total_sectores, zombies_disponibles })
+        if (validationError) {
+            return res.status(400).json({ error: validationError })
+        }
 
         const result = await pool.query(
             `INSERT INTO ciudad
@@ -201,8 +234,9 @@ export const atacarCiudad = async (req, res) => {
         }
 
         const ataqueTuvoContraofensiva = Boolean(decision.contraofensiva?.hubo || decision.ataque.es_contraofensiva)
+        const recuperacionNota = decision.contraofensiva?.sector_recuperado ? ' y volvió a estar libre' : ''
         const ataqueNotas = decision.contraofensiva?.hubo
-            ? `${decision.ataque.notas} Contraofensiva: ${decision.contraofensiva.sector_nombre} perdió ${decision.contraofensiva.bajas_zombies} zombies defensores.`
+            ? `${decision.ataque.notas} Contraofensiva: ${decision.contraofensiva.sector_nombre} perdió ${decision.contraofensiva.bajas_zombies} zombies defensores${recuperacionNota}.`
             : decision.ataque.notas
 
         const ataqueResult = await client.query(
@@ -222,8 +256,9 @@ export const atacarCiudad = async (req, res) => {
         )
 
         if (decision.contraofensiva?.hubo) {
-            await client.query('UPDATE sector SET zombies_asignados = $1 WHERE id = $2', [
+            await client.query('UPDATE sector SET zombies_asignados = $1, estado = $2 WHERE id = $3', [
                 decision.contraofensiva.zombies_asignados,
+                decision.contraofensiva.sector_estado,
                 decision.contraofensiva.sector_id,
             ])
         }
@@ -315,6 +350,11 @@ export const updateCiudad = async (req, res) => {
     try {
         const { id } = req.params
         const { nombre, descripcion, total_sectores, estado, dificultad_global, zombies_disponibles } = req.body
+        const validationError = validarDatosCiudad({ nombre, total_sectores, zombies_disponibles })
+        if (validationError) {
+            return res.status(400).json({ error: validationError })
+        }
+
         const result = await pool.query(
             `UPDATE ciudad
              SET nombre = $1,

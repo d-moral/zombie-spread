@@ -15,10 +15,10 @@ const adminTables = [
     fields: [
       { key: 'nombre',              label: 'Nombre',              type: 'text' },
       { key: 'descripcion',         label: 'Descripción',         type: 'text' },
-      { key: 'total_sectores',      label: 'Total sectores',      type: 'number' },
+      { key: 'total_sectores',      label: 'Total sectores',      type: 'number', min: 1 },
       { key: 'estado',              label: 'Estado',              type: 'select', options: ['en_juego', 'conquistada', 'contenida'] },
       { key: 'dificultad_global',   label: 'Dificultad',          type: 'select', options: ['facil', 'media', 'dificil'] },
-      { key: 'zombies_disponibles', label: 'Zombies disponibles', type: 'number' },
+      { key: 'zombies_disponibles', label: 'Zombies disponibles', type: 'number', min: 0 },
     ],
   },
   {
@@ -26,14 +26,14 @@ const adminTables = [
     entity: 'sector',
     endpoint: '/sectores',
     fields: [
-      { key: 'ciudad_id',         label: 'Ciudad ID',         type: 'number' },
+      { key: 'ciudad_id',         label: 'Ciudad',            type: 'relation', resource: 'ciudades' },
       { key: 'nombre',            label: 'Nombre',            type: 'text' },
       { key: 'tipo',              label: 'Tipo',              type: 'select', options: ['residencial', 'industrial', 'militar', 'sanitario', 'comercial'] },
-      { key: 'nivel_resistencia', label: 'Nivel resistencia', type: 'number' },
-      { key: 'estado',            label: 'Estado',            type: 'select', options: ['libre', 'infectado', 'erradicado'] },
-      { key: 'poblacion',         label: 'Población',         type: 'number' },
+      { key: 'nivel_resistencia', label: 'Nivel resistencia', type: 'number', min: 1, max: 5 },
+      { key: 'estado',            label: 'Estado',            type: 'select', options: ['libre', 'infectado'] },
+      { key: 'poblacion',         label: 'Población',         type: 'number', min: 0 },
       { key: 'genera_hordas',     label: 'Genera hordas',     type: 'checkbox' },
-      { key: 'zombies_asignados', label: 'Zombies asignados', type: 'number' },
+      { key: 'zombies_asignados', label: 'Zombies asignados', type: 'number', min: 0, hint: 'Defensa inicial. Durante el juego se modifica desde Redistribuir Defensa.' },
     ],
   },
   {
@@ -41,10 +41,10 @@ const adminTables = [
     entity: 'horda',
     endpoint: '/hordas',
     fields: [
-      { key: 'sector_origen_id', label: 'Sector origen ID', type: 'number' },
+      { key: 'sector_origen_id', label: 'Sector origen',    type: 'relation', resource: 'sectores' },
       { key: 'nombre',           label: 'Nombre',           type: 'text' },
-      { key: 'nivel_infeccion',  label: 'Nivel infección',  type: 'number' },
-      { key: 'cantidad_zombies', label: 'Cantidad zombies', type: 'number' },
+      { key: 'nivel_infeccion',  label: 'Nivel infección',  type: 'number', min: 1, max: 5 },
+      { key: 'cantidad_zombies', label: 'Cantidad zombies', type: 'number', min: 0 },
       { key: 'estado',           label: 'Estado',           type: 'select', options: ['activa', 'erradicada'] },
     ],
   },
@@ -53,11 +53,11 @@ const adminTables = [
     entity: 'ataque',
     endpoint: '/ataques',
     fields: [
-      { key: 'horda_id',                    label: 'Horda ID',                   type: 'number' },
-      { key: 'sector_objetivo_id',          label: 'Sector objetivo ID',         type: 'number' },
+      { key: 'horda_id',                    label: 'Horda',                      type: 'relation', resource: 'hordas' },
+      { key: 'sector_objetivo_id',          label: 'Sector objetivo',            type: 'relation', resource: 'sectores' },
       { key: 'resultado',                   label: 'Resultado',                  type: 'select', options: ['victoria', 'derrota'] },
-      { key: 'bajas_zombies',               label: 'Bajas zombies',              type: 'number' },
-      { key: 'nivel_resistencia_al_momento',label: 'Resistencia al momento',     type: 'number' },
+      { key: 'bajas_zombies',               label: 'Bajas zombies',              type: 'number', min: 0 },
+      { key: 'nivel_resistencia_al_momento',label: 'Resistencia al momento',     type: 'number', min: 1, max: 5 },
       { key: 'es_contraofensiva',           label: 'Es contraofensiva',          type: 'checkbox' },
       { key: 'notas',                       label: 'Notas',                      type: 'text' },
     ],
@@ -71,9 +71,20 @@ const entityEndpoint = document.getElementById('admin-entity-endpoint')
 const adminForm    = document.getElementById('admin-form')
 const tableHead    = document.getElementById('admin-table-head')
 const tableBody    = document.getElementById('admin-table-body')
+const adminPagination = document.getElementById('admin-pagination')
+
+const PAGE_SIZE = 5
 
 let currentConfig = adminTables[0]
 let editingId     = null
+let lookupData    = {}
+let currentPage   = 1
+
+const relationResources = {
+  ciudades: { endpoint: '/ciudades', labelKey: 'nombre' },
+  sectores: { endpoint: '/sectores', labelKey: 'nombre' },
+  hordas:   { endpoint: '/hordas',   labelKey: 'nombre' },
+}
 
 // ─── Tabs ─────────────────────────────────────────────────────────────────────
 function renderTabs() {
@@ -101,7 +112,6 @@ const etiquetasOpciones = {
   comercial:    'Comercial',
   libre:        'Libre',
   infectado:    'Infectado',
-  erradicado:   'Erradicado',
   activa:       'Activa',
   erradicada:   'Erradicada',
   victoria:     'Victoria',
@@ -112,11 +122,42 @@ function formatOption(value) {
   return etiquetasOpciones[value] ?? value
 }
 
-function formatCellValue(value) {
+function extractRows(response) {
+  if (Array.isArray(response)) return response
+  return response?.data ?? []
+}
+
+function extractPagination(response) {
+  return Array.isArray(response) ? null : response?.pagination ?? null
+}
+
+function relationLabel(field, value) {
+  const relation = lookupData[field.resource] ?? []
+  const option = relation.find((item) => String(item.id) === String(value))
+  return option?.nombre ?? value ?? ''
+}
+
+function formatCellValue(value, field = null) {
+  if (field?.type === 'relation') {
+    return relationLabel(field, value)
+  }
+
   if (typeof value === 'string' && etiquetasOpciones[value]) {
     return formatOption(value)
   }
   return value ?? ''
+}
+
+async function loadLookups(config) {
+  const resources = [...new Set(config.fields.filter((field) => field.type === 'relation').map((field) => field.resource))]
+
+  await Promise.all(resources.map(async (resource) => {
+    if (lookupData[resource]) return
+
+    const relationConfig = relationResources[resource]
+    const response = await listResource(relationConfig.endpoint)
+    lookupData[resource] = extractRows(response)
+  }))
 }
 
 // ─── Input por tipo de campo ──────────────────────────────────────────────────
@@ -130,6 +171,18 @@ function inputForField(field, row = {}) {
     return `<select name="${escapeAttribute(field.key)}">${options}</select>`
   }
 
+  if (field.type === 'relation') {
+    const relation = lookupData[field.resource] ?? []
+    const options = relation
+      .map((item) => `<option value="${escapeAttribute(item.id)}" ${String(value) === String(item.id) ? 'selected' : ''}>${escapeHtml(item.nombre)}</option>`)
+      .join('')
+
+    return `<select name="${escapeAttribute(field.key)}">
+      <option value="">Seleccioná ${escapeHtml(field.label.toLowerCase())}</option>
+      ${options}
+    </select>`
+  }
+
   if (field.type === 'checkbox') {
     return `<input type="checkbox" name="${escapeAttribute(field.key)}" ${value ? 'checked' : ''} />`
   }
@@ -138,7 +191,9 @@ function inputForField(field, row = {}) {
     type="${field.type === 'number' ? 'number' : 'text'}"
     name="${escapeAttribute(field.key)}"
     value="${escapeAttribute(value)}"
-  />`
+    ${field.type === 'number' && field.min !== undefined ? `min="${escapeAttribute(field.min)}"` : ''}
+    ${field.type === 'number' && field.max !== undefined ? `max="${escapeAttribute(field.max)}"` : ''}
+  />${field.hint ? `<small class="admin-field-hint">${escapeHtml(field.hint)}</small>` : ''}`
 }
 
 // ─── Formulario ───────────────────────────────────────────────────────────────
@@ -166,6 +221,7 @@ function renderForm(config, row = {}) {
 
   adminForm.innerHTML = `
     <h3>${escapeHtml(titulo)}</h3>
+    <p id="admin-form-message" class="admin-message" hidden></p>
     <div class="admin-form__grid">
       ${config.fields.map((field) => `
         <label>
@@ -188,24 +244,23 @@ function renderForm(config, row = {}) {
 
 // ─── Tabla ────────────────────────────────────────────────────────────────────
 function renderTable(config, rows) {
-  const keys = ['id', ...config.fields.map((f) => f.key)]
-  const labels = ['ID', ...config.fields.map((f) => f.label)]
+  const tableFields = [{ key: 'id', label: 'ID' }, ...config.fields]
 
   tableHead.innerHTML = `
     <tr>
-      ${labels.map((l) => `<th>${escapeHtml(l)}</th>`).join('')}
+      ${tableFields.map((field) => `<th>${escapeHtml(field.label)}</th>`).join('')}
       <th>Acciones</th>
     </tr>
   `
 
   if (rows.length === 0) {
-    tableBody.innerHTML = `<tr><td colspan="${keys.length + 1}" class="vacio">No hay registros.</td></tr>`
+    tableBody.innerHTML = `<tr><td colspan="${tableFields.length + 1}" class="vacio">No hay registros.</td></tr>`
     return
   }
 
   tableBody.innerHTML = rows.map((row) => `
     <tr>
-      ${keys.map((k) => `<td data-label="${escapeAttribute(k)}">${escapeHtml(formatCellValue(row[k]))}</td>`).join('')}
+      ${tableFields.map((field) => `<td data-label="${escapeAttribute(field.label)}">${escapeHtml(formatCellValue(row[field.key], field))}</td>`).join('')}
       <td>
         <div class="action-row">
           <button class="btn btn--ghost" data-action="editar" data-id="${escapeAttribute(row.id)}">Editar</button>
@@ -224,7 +279,7 @@ function formPayload(config) {
     if (!el) return
     if (field.type === 'checkbox') {
       payload[field.key] = el.checked
-    } else if (field.type === 'number') {
+    } else if (field.type === 'number' || field.type === 'relation') {
       payload[field.key] = el.value !== '' ? Number(el.value) : null
     } else {
       payload[field.key] = el.value
@@ -233,15 +288,97 @@ function formPayload(config) {
   return payload
 }
 
+function validatePayload(config, payload) {
+  const errors = []
+
+  config.fields.forEach((field) => {
+    const value = payload[field.key]
+
+    if (field.type === 'relation') {
+      if (!Number.isInteger(value) || value <= 0) {
+        errors.push(`Seleccioná ${field.label.toLowerCase()}.`)
+      }
+      return
+    }
+
+    if (field.type !== 'number') return
+    if (value === null || value === undefined) return
+
+    if (!Number.isFinite(value)) {
+      errors.push(`${field.label} debe ser un número válido.`)
+      return
+    }
+
+    if (field.min !== undefined && value < field.min) {
+      errors.push(`${field.label} debe ser mayor o igual a ${field.min}.`)
+    }
+
+    if (field.max !== undefined && value > field.max) {
+      errors.push(`${field.label} debe ser menor o igual a ${field.max}.`)
+    }
+  })
+
+  return errors
+}
+
+function showAdminMessage(message, type = 'error') {
+  const messageElement = document.getElementById('admin-form-message')
+  if (!messageElement) return
+
+  messageElement.hidden = false
+  messageElement.dataset.type = type
+  messageElement.textContent = message
+}
+
+function clearAdminMessage() {
+  const messageElement = document.getElementById('admin-form-message')
+  if (!messageElement) return
+
+  messageElement.hidden = true
+  messageElement.textContent = ''
+  delete messageElement.dataset.type
+}
+
+async function refreshLookups(config) {
+  lookupData = {}
+  await loadLookups(config)
+}
+
+function renderPagination(pagination) {
+  if (!pagination) {
+    adminPagination.innerHTML = ''
+    return
+  }
+
+  adminPagination.innerHTML = `
+    <button class="btn btn--ghost" type="button" data-page-action="prev" ${pagination.page <= 1 ? 'disabled' : ''}>Anterior</button>
+    <span>Página ${escapeHtml(pagination.page)} de ${escapeHtml(pagination.totalPages)} · ${escapeHtml(pagination.total)} registros</span>
+    <button class="btn btn--ghost" type="button" data-page-action="next" ${pagination.page >= pagination.totalPages ? 'disabled' : ''}>Siguiente</button>
+  `
+}
+
 // ─── Carga de filas ───────────────────────────────────────────────────────────
 async function loadRows(config) {
   tableBody.innerHTML = `<tr><td colspan="10" class="vacio">Cargando...</td></tr>`
   try {
-    const rows = await listResource(config.endpoint)
+    const response = await listResource(`${config.endpoint}?page=${currentPage}&limit=${PAGE_SIZE}`)
+    const rows = extractRows(response)
+    const pagination = extractPagination(response)
+
+    if (pagination && currentPage > pagination.totalPages) {
+      currentPage = pagination.totalPages
+      await loadRows(config)
+      return
+    }
+
     renderTable(config, rows)
-    entityEndpoint.textContent = `${rows.length} registro${rows.length === 1 ? '' : 's'}`
+    renderPagination(pagination)
+    entityEndpoint.textContent = pagination
+      ? `${pagination.total} registro${pagination.total === 1 ? '' : 's'}`
+      : `${rows.length} registro${rows.length === 1 ? '' : 's'}`
   } catch (error) {
     tableBody.innerHTML = `<tr><td colspan="10" class="vacio">Error al cargar: ${escapeHtml(error.message)}</td></tr>`
+    adminPagination.innerHTML = ''
   }
 }
 
@@ -249,7 +386,9 @@ async function loadRows(config) {
 async function renderAdmin(config) {
   currentConfig = config
   editingId = null
+  currentPage = 1
   entityTitle.textContent = config.name
+  await loadLookups(config)
   renderForm(config)
   await loadRows(config)
 
@@ -274,21 +413,49 @@ adminTabs.addEventListener('click', async (event) => {
   if (config) await renderAdmin(config)
 })
 
+adminPagination.addEventListener('click', async (event) => {
+  const btn = event.target.closest('[data-page-action]')
+  if (!btn || btn.disabled) return
+
+  if (btn.dataset.pageAction === 'prev') {
+    currentPage = Math.max(1, currentPage - 1)
+  }
+
+  if (btn.dataset.pageAction === 'next') {
+    currentPage += 1
+  }
+
+  await loadRows(currentConfig)
+})
+
 // Submit del form → crear o editar
 adminForm.addEventListener('submit', async (event) => {
   event.preventDefault()
+  clearAdminMessage()
+
   const payload = formPayload(currentConfig)
+  const validationErrors = validatePayload(currentConfig, payload)
+  if (validationErrors.length > 0) {
+    showAdminMessage(validationErrors.join(' '))
+    return
+  }
+
   try {
     if (editingId) {
       await updateResource(currentConfig.endpoint, editingId, payload)
+      showAdminMessage('Registro actualizado correctamente.', 'success')
     } else {
       await createResource(currentConfig.endpoint, payload)
+      showAdminMessage('Registro creado correctamente.', 'success')
     }
     editingId = null
+    currentPage = 1
+    await refreshLookups(currentConfig)
     renderForm(currentConfig)
+    showAdminMessage('Registro guardado correctamente.', 'success')
     await loadRows(currentConfig)
   } catch (error) {
-    alert(`Error: ${error.message}`)
+    showAdminMessage(`No se pudo guardar el registro: ${error.message}`)
   }
 })
 
@@ -302,22 +469,24 @@ tableBody.addEventListener('click', async (event) => {
     if (!confirm('¿Seguro que querés borrar este registro?')) return
     try {
       await deleteResource(currentConfig.endpoint, id)
+      await refreshLookups(currentConfig)
       await loadRows(currentConfig)
     } catch (error) {
-      alert(`Error al borrar: ${error.message}`)
+      showAdminMessage(`No se pudo borrar el registro: ${error.message}`)
     }
   }
 
   if (action === 'editar') {
     try {
-      const rows = await listResource(currentConfig.endpoint)
+      const response = await listResource(currentConfig.endpoint)
+      const rows = extractRows(response)
       const row = rows.find((r) => String(r.id) === String(id))
       if (row) {
         editingId = id
         renderForm(currentConfig, row)
       }
     } catch (error) {
-      alert(`Error al cargar registro: ${error.message}`)
+      showAdminMessage(`No se pudo cargar el registro: ${error.message}`)
     }
   }
 })

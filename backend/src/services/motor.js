@@ -162,24 +162,30 @@ export function resolverAtaque({ ciudad, horda, sectorObjetivo, sectores, hordas
     if (disparaContraofensiva) {
         const objetivoContra = buscarSectorMenosDefendido(sectoresLuegoDelAtaque, sectorObjetivo.id)
         if (objetivoContra) {
-            const bajasDefensa = Math.min(
-                objetivoContra.zombies_asignados,
-                Math.ceil(sectoresLuegoDelAtaque.filter((sector) => sector.estado === 'libre').length * 5)
-            )
+            const fuerzaContraofensiva = Math.ceil(sectoresLuegoDelAtaque.filter((sector) => sector.estado === 'libre').length * 5)
+            const bajasDefensa = Math.min(objetivoContra.zombies_asignados, fuerzaContraofensiva)
+            const zombiesAsignados = objetivoContra.zombies_asignados - bajasDefensa
+            const sectorRecuperado = fuerzaContraofensiva > 0 && zombiesAsignados === 0
 
             resultado.contraofensiva = {
-                hubo: bajasDefensa > 0,
+                hubo: bajasDefensa > 0 || sectorRecuperado,
                 sector_id: objetivoContra.id,
                 sector_nombre: objetivoContra.nombre,
                 bajas_zombies: bajasDefensa,
-                zombies_asignados: objetivoContra.zombies_asignados - bajasDefensa,
+                zombies_asignados: zombiesAsignados,
+                sector_estado: sectorRecuperado ? 'libre' : objetivoContra.estado,
+                sector_recuperado: sectorRecuperado,
             }
         }
     }
 
     const sectoresParaEstado = sectoresLuegoDelAtaque.map((sector) => {
         if (resultado.contraofensiva && sector.id === resultado.contraofensiva.sector_id) {
-            return { ...sector, zombies_asignados: resultado.contraofensiva.zombies_asignados }
+            return {
+                ...sector,
+                estado: resultado.contraofensiva.sector_estado,
+                zombies_asignados: resultado.contraofensiva.zombies_asignados,
+            }
         }
 
         return sector

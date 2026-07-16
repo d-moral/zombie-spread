@@ -3,7 +3,7 @@
 CREATE TYPE dificultad_ciudad AS ENUM ('facil', 'media', 'dificil');
 CREATE TYPE estado_ciudad AS ENUM ('en_juego', 'conquistada', 'contenida');
 CREATE TYPE tipo_sector AS ENUM ('residencial', 'industrial', 'militar', 'sanitario', 'comercial');
-CREATE TYPE estado_sector AS ENUM ('libre', 'infectado', 'erradicado');
+CREATE TYPE estado_sector AS ENUM ('libre', 'infectado');
 CREATE TYPE estado_horda AS ENUM ('activa', 'erradicada');
 CREATE TYPE resultado_ataque AS ENUM ('victoria', 'derrota');
 
@@ -11,7 +11,7 @@ CREATE TABLE ciudad (
   id                  SERIAL PRIMARY KEY,
   nombre              VARCHAR(100) NOT NULL,
   descripcion         TEXT,
-  total_sectores      INTEGER NOT NULL DEFAULT 0 CHECK (total_sectores >= 0),
+  total_sectores      INTEGER NOT NULL DEFAULT 1 CHECK (total_sectores >= 1),
   estado              estado_ciudad NOT NULL DEFAULT 'en_juego',
   fecha_inicio        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   dificultad_global   dificultad_ciudad NOT NULL DEFAULT 'media',
