@@ -472,36 +472,17 @@ Los tests cubren:
 
 ## Capturas de pantalla
 
-La consigna pide capturas de funcionamiento. Todavía faltan adjuntarlas.
-
-Ubicación a colocar:
-
-```txt
-docs/screenshots/
-```
-
-Capturas pendientes:
-
-- [ ] `docs/screenshots/01-index.png`
-  - Inicio y lista de ciudades.
-- [ ] `docs/screenshots/02-ciudad.png`
-  - Pantalla de ciudad con sectores.
-- [ ] `docs/screenshots/03-ataque.png`
-  - Resultado de un ataque.
-- [ ] `docs/screenshots/04-historial.png`
-  - Historial de ataques.
-- [ ] `docs/screenshots/05-admin.png`
-  - CRUD administrativo.
-- [ ] `docs/screenshots/06-admin-paginado.png`
-  - Paginado del Admin.
-
-Cuando estén agregadas, se pueden insertar acá:
-
 ```md
 ![Inicio](docs/screenshots/01-index.png)
-![Ciudad](docs/screenshots/02-ciudad.png)
-![Ataque](docs/screenshots/03-ataque.png)
-![Historial](docs/screenshots/04-historial.png)
-![Admin](docs/screenshots/05-admin.png)
-![Admin paginado](docs/screenshots/06-admin-paginado.png)
+![Inicio](docs/screenshots/02-index.png)
+![Ciudad](docs/screenshots/03-ciudad.png)
+![Ciudad](docs/screenshots/04-ciudad.png)
+![Ataque](docs/screenshots/05-ataque.png)
+![Ataque](docs/screenshots/06-ataque.png)
+![Ataque](docs/screenshots/07-ataque.png)
+![Ataque](docs/screenshots/08-ataque.png)
+![Historial](docs/screenshots/09-historial.png)
+![Admin](docs/screenshots/11-admin.png)
+![Admin](docs/screenshots/12-admin.png)
+![Admin](docs/screenshots/13-admin.png)
 ```
