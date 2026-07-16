@@ -26,7 +26,7 @@ const adminTables = [
     entity: 'sector',
     endpoint: '/sectores',
     fields: [
-      { key: 'ciudad_id',         label: 'Ciudad ID',         type: 'number' },
+      { key: 'ciudad_id',         label: 'Ciudad',            type: 'relation', resource: 'ciudades' },
       { key: 'nombre',            label: 'Nombre',            type: 'text' },
       { key: 'tipo',              label: 'Tipo',              type: 'select', options: ['residencial', 'industrial', 'militar', 'sanitario', 'comercial'] },
       { key: 'nivel_resistencia', label: 'Nivel resistencia', type: 'number', min: 1, max: 5 },
@@ -41,7 +41,7 @@ const adminTables = [
     entity: 'horda',
     endpoint: '/hordas',
     fields: [
-      { key: 'sector_origen_id', label: 'Sector origen ID', type: 'number' },
+      { key: 'sector_origen_id', label: 'Sector origen',    type: 'relation', resource: 'sectores' },
       { key: 'nombre',           label: 'Nombre',           type: 'text' },
       { key: 'nivel_infeccion',  label: 'Nivel infección',  type: 'number', min: 1, max: 5 },
       { key: 'cantidad_zombies', label: 'Cantidad zombies', type: 'number', min: 0 },
@@ -53,8 +53,8 @@ const adminTables = [
     entity: 'ataque',
     endpoint: '/ataques',
     fields: [
-      { key: 'horda_id',                    label: 'Horda ID',                   type: 'number' },
-      { key: 'sector_objetivo_id',          label: 'Sector objetivo ID',         type: 'number' },
+      { key: 'horda_id',                    label: 'Horda',                      type: 'relation', resource: 'hordas' },
+      { key: 'sector_objetivo_id',          label: 'Sector objetivo',            type: 'relation', resource: 'sectores' },
       { key: 'resultado',                   label: 'Resultado',                  type: 'select', options: ['victoria', 'derrota'] },
       { key: 'bajas_zombies',               label: 'Bajas zombies',              type: 'number', min: 0 },
       { key: 'nivel_resistencia_al_momento',label: 'Resistencia al momento',     type: 'number', min: 1, max: 5 },
@@ -74,6 +74,13 @@ const tableBody    = document.getElementById('admin-table-body')
 
 let currentConfig = adminTables[0]
 let editingId     = null
+let lookupData    = {}
+
+const relationResources = {
+  ciudades: { endpoint: '/ciudades', labelKey: 'nombre' },
+  sectores: { endpoint: '/sectores', labelKey: 'nombre' },
+  hordas:   { endpoint: '/hordas',   labelKey: 'nombre' },
+}
 
 // ─── Tabs ─────────────────────────────────────────────────────────────────────
 function renderTabs() {
@@ -111,11 +118,38 @@ function formatOption(value) {
   return etiquetasOpciones[value] ?? value
 }
 
-function formatCellValue(value) {
+function extractRows(response) {
+  if (Array.isArray(response)) return response
+  return response?.data ?? []
+}
+
+function relationLabel(field, value) {
+  const relation = lookupData[field.resource] ?? []
+  const option = relation.find((item) => String(item.id) === String(value))
+  return option?.nombre ?? value ?? ''
+}
+
+function formatCellValue(value, field = null) {
+  if (field?.type === 'relation') {
+    return relationLabel(field, value)
+  }
+
   if (typeof value === 'string' && etiquetasOpciones[value]) {
     return formatOption(value)
   }
   return value ?? ''
+}
+
+async function loadLookups(config) {
+  const resources = [...new Set(config.fields.filter((field) => field.type === 'relation').map((field) => field.resource))]
+
+  await Promise.all(resources.map(async (resource) => {
+    if (lookupData[resource]) return
+
+    const relationConfig = relationResources[resource]
+    const response = await listResource(relationConfig.endpoint)
+    lookupData[resource] = extractRows(response)
+  }))
 }
 
 // ─── Input por tipo de campo ──────────────────────────────────────────────────
@@ -127,6 +161,18 @@ function inputForField(field, row = {}) {
       .map((opt) => `<option value="${escapeAttribute(opt)}" ${value === opt ? 'selected' : ''}>${escapeHtml(formatOption(opt))}</option>`)
       .join('')
     return `<select name="${escapeAttribute(field.key)}">${options}</select>`
+  }
+
+  if (field.type === 'relation') {
+    const relation = lookupData[field.resource] ?? []
+    const options = relation
+      .map((item) => `<option value="${escapeAttribute(item.id)}" ${String(value) === String(item.id) ? 'selected' : ''}>${escapeHtml(item.nombre)}</option>`)
+      .join('')
+
+    return `<select name="${escapeAttribute(field.key)}">
+      <option value="">Seleccioná ${escapeHtml(field.label.toLowerCase())}</option>
+      ${options}
+    </select>`
   }
 
   if (field.type === 'checkbox') {
@@ -190,24 +236,23 @@ function renderForm(config, row = {}) {
 
 // ─── Tabla ────────────────────────────────────────────────────────────────────
 function renderTable(config, rows) {
-  const keys = ['id', ...config.fields.map((f) => f.key)]
-  const labels = ['ID', ...config.fields.map((f) => f.label)]
+  const tableFields = [{ key: 'id', label: 'ID' }, ...config.fields]
 
   tableHead.innerHTML = `
     <tr>
-      ${labels.map((l) => `<th>${escapeHtml(l)}</th>`).join('')}
+      ${tableFields.map((field) => `<th>${escapeHtml(field.label)}</th>`).join('')}
       <th>Acciones</th>
     </tr>
   `
 
   if (rows.length === 0) {
-    tableBody.innerHTML = `<tr><td colspan="${keys.length + 1}" class="vacio">No hay registros.</td></tr>`
+    tableBody.innerHTML = `<tr><td colspan="${tableFields.length + 1}" class="vacio">No hay registros.</td></tr>`
     return
   }
 
   tableBody.innerHTML = rows.map((row) => `
     <tr>
-      ${keys.map((k) => `<td data-label="${escapeAttribute(k)}">${escapeHtml(formatCellValue(row[k]))}</td>`).join('')}
+      ${tableFields.map((field) => `<td data-label="${escapeAttribute(field.label)}">${escapeHtml(formatCellValue(row[field.key], field))}</td>`).join('')}
       <td>
         <div class="action-row">
           <button class="btn btn--ghost" data-action="editar" data-id="${escapeAttribute(row.id)}">Editar</button>
@@ -226,7 +271,7 @@ function formPayload(config) {
     if (!el) return
     if (field.type === 'checkbox') {
       payload[field.key] = el.checked
-    } else if (field.type === 'number') {
+    } else if (field.type === 'number' || field.type === 'relation') {
       payload[field.key] = el.value !== '' ? Number(el.value) : null
     } else {
       payload[field.key] = el.value
@@ -239,9 +284,16 @@ function validatePayload(config, payload) {
   const errors = []
 
   config.fields.forEach((field) => {
-    if (field.type !== 'number') return
-
     const value = payload[field.key]
+
+    if (field.type === 'relation') {
+      if (!Number.isInteger(value) || value <= 0) {
+        errors.push(`Seleccioná ${field.label.toLowerCase()}.`)
+      }
+      return
+    }
+
+    if (field.type !== 'number') return
     if (value === null || value === undefined) return
 
     if (!Number.isFinite(value)) {
@@ -279,11 +331,17 @@ function clearAdminMessage() {
   delete messageElement.dataset.type
 }
 
+async function refreshLookups(config) {
+  lookupData = {}
+  await loadLookups(config)
+}
+
 // ─── Carga de filas ───────────────────────────────────────────────────────────
 async function loadRows(config) {
   tableBody.innerHTML = `<tr><td colspan="10" class="vacio">Cargando...</td></tr>`
   try {
-    const rows = await listResource(config.endpoint)
+    const response = await listResource(config.endpoint)
+    const rows = extractRows(response)
     renderTable(config, rows)
     entityEndpoint.textContent = `${rows.length} registro${rows.length === 1 ? '' : 's'}`
   } catch (error) {
@@ -296,6 +354,7 @@ async function renderAdmin(config) {
   currentConfig = config
   editingId = null
   entityTitle.textContent = config.name
+  await loadLookups(config)
   renderForm(config)
   await loadRows(config)
 
@@ -341,6 +400,7 @@ adminForm.addEventListener('submit', async (event) => {
       showAdminMessage('Registro creado correctamente.', 'success')
     }
     editingId = null
+    await refreshLookups(currentConfig)
     renderForm(currentConfig)
     showAdminMessage('Registro guardado correctamente.', 'success')
     await loadRows(currentConfig)
@@ -359,6 +419,7 @@ tableBody.addEventListener('click', async (event) => {
     if (!confirm('¿Seguro que querés borrar este registro?')) return
     try {
       await deleteResource(currentConfig.endpoint, id)
+      await refreshLookups(currentConfig)
       await loadRows(currentConfig)
     } catch (error) {
       showAdminMessage(`No se pudo borrar el registro: ${error.message}`)
@@ -367,7 +428,8 @@ tableBody.addEventListener('click', async (event) => {
 
   if (action === 'editar') {
     try {
-      const rows = await listResource(currentConfig.endpoint)
+      const response = await listResource(currentConfig.endpoint)
+      const rows = extractRows(response)
       const row = rows.find((r) => String(r.id) === String(id))
       if (row) {
         editingId = id
