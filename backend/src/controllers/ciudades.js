@@ -76,6 +76,22 @@ export const getEstadoCiudad = async (req, res) => {
     }
 }
 
+function validarDatosCiudad({ nombre, total_sectores, zombies_disponibles }) {
+    if (!nombre || String(nombre).trim() === '') {
+        return 'El nombre de la ciudad es obligatorio.'
+    }
+
+    if (!Number.isInteger(Number(total_sectores)) || Number(total_sectores) < 1) {
+        return 'El total de sectores debe ser un entero mayor o igual a 1.'
+    }
+
+    if (!Number.isInteger(Number(zombies_disponibles)) || Number(zombies_disponibles) < 0) {
+        return 'Los zombies disponibles deben ser un entero mayor o igual a 0.'
+    }
+
+    return null
+}
+
 // POST /api/ciudades → crea una ciudad nueva
 export const createCiudad = async (req, res) => {
     try {
@@ -87,6 +103,11 @@ export const createCiudad = async (req, res) => {
             dificultad_global = 'media',
             zombies_disponibles = 0,
         } = req.body
+
+        const validationError = validarDatosCiudad({ nombre, total_sectores, zombies_disponibles })
+        if (validationError) {
+            return res.status(400).json({ error: validationError })
+        }
 
         const result = await pool.query(
             `INSERT INTO ciudad
@@ -317,6 +338,11 @@ export const updateCiudad = async (req, res) => {
     try {
         const { id } = req.params
         const { nombre, descripcion, total_sectores, estado, dificultad_global, zombies_disponibles } = req.body
+        const validationError = validarDatosCiudad({ nombre, total_sectores, zombies_disponibles })
+        if (validationError) {
+            return res.status(400).json({ error: validationError })
+        }
+
         const result = await pool.query(
             `UPDATE ciudad
              SET nombre = $1,

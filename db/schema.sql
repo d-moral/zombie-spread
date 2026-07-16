@@ -11,7 +11,7 @@ CREATE TABLE ciudad (
   id                  SERIAL PRIMARY KEY,
   nombre              VARCHAR(100) NOT NULL,
   descripcion         TEXT,
-  total_sectores      INTEGER NOT NULL DEFAULT 0 CHECK (total_sectores >= 0),
+  total_sectores      INTEGER NOT NULL DEFAULT 1 CHECK (total_sectores >= 1),
   estado              estado_ciudad NOT NULL DEFAULT 'en_juego',
   fecha_inicio        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   dificultad_global   dificultad_ciudad NOT NULL DEFAULT 'media',

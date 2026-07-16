@@ -37,6 +37,26 @@ export const getAtaque = async (req, res) => {
     }
 }
 
+function validarDatosAtaque({ horda_id, sector_objetivo_id, bajas_zombies, nivel_resistencia_al_momento }) {
+    if (!Number.isInteger(Number(horda_id)) || Number(horda_id) <= 0) {
+        return 'La horda del ataque es obligatoria.'
+    }
+
+    if (!Number.isInteger(Number(sector_objetivo_id)) || Number(sector_objetivo_id) <= 0) {
+        return 'El sector objetivo es obligatorio.'
+    }
+
+    if (!Number.isInteger(Number(bajas_zombies)) || Number(bajas_zombies) < 0) {
+        return 'Las bajas zombies deben ser un entero mayor o igual a 0.'
+    }
+
+    if (!Number.isInteger(Number(nivel_resistencia_al_momento)) || Number(nivel_resistencia_al_momento) < 1) {
+        return 'La resistencia al momento debe ser un entero mayor o igual a 1.'
+    }
+
+    return null
+}
+
 // POST /api/ataques → crea un ataque manual para el ABM.
 // El ataque de juego real se resolverá por POST /api/ciudades/:id/atacar.
 export const createAtaque = async (req, res) => {
@@ -50,6 +70,16 @@ export const createAtaque = async (req, res) => {
             es_contraofensiva = false,
             notas = null,
         } = req.body
+
+        const validationError = validarDatosAtaque({
+            horda_id,
+            sector_objetivo_id,
+            bajas_zombies,
+            nivel_resistencia_al_momento,
+        })
+        if (validationError) {
+            return res.status(400).json({ error: validationError })
+        }
 
         const result = await pool.query(
             `INSERT INTO ataque
@@ -78,6 +108,16 @@ export const updateAtaque = async (req, res) => {
             es_contraofensiva,
             notas,
         } = req.body
+
+        const validationError = validarDatosAtaque({
+            horda_id,
+            sector_objetivo_id,
+            bajas_zombies,
+            nivel_resistencia_al_momento,
+        })
+        if (validationError) {
+            return res.status(400).json({ error: validationError })
+        }
 
         const result = await pool.query(
             `UPDATE ataque

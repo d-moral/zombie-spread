@@ -15,10 +15,10 @@ const adminTables = [
     fields: [
       { key: 'nombre',              label: 'Nombre',              type: 'text' },
       { key: 'descripcion',         label: 'Descripción',         type: 'text' },
-      { key: 'total_sectores',      label: 'Total sectores',      type: 'number' },
+      { key: 'total_sectores',      label: 'Total sectores',      type: 'number', min: 1 },
       { key: 'estado',              label: 'Estado',              type: 'select', options: ['en_juego', 'conquistada', 'contenida'] },
       { key: 'dificultad_global',   label: 'Dificultad',          type: 'select', options: ['facil', 'media', 'dificil'] },
-      { key: 'zombies_disponibles', label: 'Zombies disponibles', type: 'number' },
+      { key: 'zombies_disponibles', label: 'Zombies disponibles', type: 'number', min: 0 },
     ],
   },
   {
@@ -29,11 +29,11 @@ const adminTables = [
       { key: 'ciudad_id',         label: 'Ciudad ID',         type: 'number' },
       { key: 'nombre',            label: 'Nombre',            type: 'text' },
       { key: 'tipo',              label: 'Tipo',              type: 'select', options: ['residencial', 'industrial', 'militar', 'sanitario', 'comercial'] },
-      { key: 'nivel_resistencia', label: 'Nivel resistencia', type: 'number' },
+      { key: 'nivel_resistencia', label: 'Nivel resistencia', type: 'number', min: 1, max: 5 },
       { key: 'estado',            label: 'Estado',            type: 'select', options: ['libre', 'infectado'] },
-      { key: 'poblacion',         label: 'Población',         type: 'number' },
+      { key: 'poblacion',         label: 'Población',         type: 'number', min: 0 },
       { key: 'genera_hordas',     label: 'Genera hordas',     type: 'checkbox' },
-      { key: 'zombies_asignados', label: 'Zombies asignados', type: 'number' },
+      { key: 'zombies_asignados', label: 'Zombies asignados', type: 'number', min: 0, hint: 'Defensa inicial. Durante el juego se modifica desde Redistribuir Defensa.' },
     ],
   },
   {
@@ -43,8 +43,8 @@ const adminTables = [
     fields: [
       { key: 'sector_origen_id', label: 'Sector origen ID', type: 'number' },
       { key: 'nombre',           label: 'Nombre',           type: 'text' },
-      { key: 'nivel_infeccion',  label: 'Nivel infección',  type: 'number' },
-      { key: 'cantidad_zombies', label: 'Cantidad zombies', type: 'number' },
+      { key: 'nivel_infeccion',  label: 'Nivel infección',  type: 'number', min: 1, max: 5 },
+      { key: 'cantidad_zombies', label: 'Cantidad zombies', type: 'number', min: 0 },
       { key: 'estado',           label: 'Estado',           type: 'select', options: ['activa', 'erradicada'] },
     ],
   },
@@ -56,8 +56,8 @@ const adminTables = [
       { key: 'horda_id',                    label: 'Horda ID',                   type: 'number' },
       { key: 'sector_objetivo_id',          label: 'Sector objetivo ID',         type: 'number' },
       { key: 'resultado',                   label: 'Resultado',                  type: 'select', options: ['victoria', 'derrota'] },
-      { key: 'bajas_zombies',               label: 'Bajas zombies',              type: 'number' },
-      { key: 'nivel_resistencia_al_momento',label: 'Resistencia al momento',     type: 'number' },
+      { key: 'bajas_zombies',               label: 'Bajas zombies',              type: 'number', min: 0 },
+      { key: 'nivel_resistencia_al_momento',label: 'Resistencia al momento',     type: 'number', min: 1, max: 5 },
       { key: 'es_contraofensiva',           label: 'Es contraofensiva',          type: 'checkbox' },
       { key: 'notas',                       label: 'Notas',                      type: 'text' },
     ],
@@ -137,7 +137,9 @@ function inputForField(field, row = {}) {
     type="${field.type === 'number' ? 'number' : 'text'}"
     name="${escapeAttribute(field.key)}"
     value="${escapeAttribute(value)}"
-  />`
+    ${field.type === 'number' && field.min !== undefined ? `min="${escapeAttribute(field.min)}"` : ''}
+    ${field.type === 'number' && field.max !== undefined ? `max="${escapeAttribute(field.max)}"` : ''}
+  />${field.hint ? `<small class="admin-field-hint">${escapeHtml(field.hint)}</small>` : ''}`
 }
 
 // ─── Formulario ───────────────────────────────────────────────────────────────
@@ -165,6 +167,7 @@ function renderForm(config, row = {}) {
 
   adminForm.innerHTML = `
     <h3>${escapeHtml(titulo)}</h3>
+    <p id="admin-form-message" class="admin-message" hidden></p>
     <div class="admin-form__grid">
       ${config.fields.map((field) => `
         <label>
@@ -232,6 +235,50 @@ function formPayload(config) {
   return payload
 }
 
+function validatePayload(config, payload) {
+  const errors = []
+
+  config.fields.forEach((field) => {
+    if (field.type !== 'number') return
+
+    const value = payload[field.key]
+    if (value === null || value === undefined) return
+
+    if (!Number.isFinite(value)) {
+      errors.push(`${field.label} debe ser un número válido.`)
+      return
+    }
+
+    if (field.min !== undefined && value < field.min) {
+      errors.push(`${field.label} debe ser mayor o igual a ${field.min}.`)
+    }
+
+    if (field.max !== undefined && value > field.max) {
+      errors.push(`${field.label} debe ser menor o igual a ${field.max}.`)
+    }
+  })
+
+  return errors
+}
+
+function showAdminMessage(message, type = 'error') {
+  const messageElement = document.getElementById('admin-form-message')
+  if (!messageElement) return
+
+  messageElement.hidden = false
+  messageElement.dataset.type = type
+  messageElement.textContent = message
+}
+
+function clearAdminMessage() {
+  const messageElement = document.getElementById('admin-form-message')
+  if (!messageElement) return
+
+  messageElement.hidden = true
+  messageElement.textContent = ''
+  delete messageElement.dataset.type
+}
+
 // ─── Carga de filas ───────────────────────────────────────────────────────────
 async function loadRows(config) {
   tableBody.innerHTML = `<tr><td colspan="10" class="vacio">Cargando...</td></tr>`
@@ -276,18 +323,29 @@ adminTabs.addEventListener('click', async (event) => {
 // Submit del form → crear o editar
 adminForm.addEventListener('submit', async (event) => {
   event.preventDefault()
+  clearAdminMessage()
+
   const payload = formPayload(currentConfig)
+  const validationErrors = validatePayload(currentConfig, payload)
+  if (validationErrors.length > 0) {
+    showAdminMessage(validationErrors.join(' '))
+    return
+  }
+
   try {
     if (editingId) {
       await updateResource(currentConfig.endpoint, editingId, payload)
+      showAdminMessage('Registro actualizado correctamente.', 'success')
     } else {
       await createResource(currentConfig.endpoint, payload)
+      showAdminMessage('Registro creado correctamente.', 'success')
     }
     editingId = null
     renderForm(currentConfig)
+    showAdminMessage('Registro guardado correctamente.', 'success')
     await loadRows(currentConfig)
   } catch (error) {
-    alert(`Error: ${error.message}`)
+    showAdminMessage(`No se pudo guardar el registro: ${error.message}`)
   }
 })
 
@@ -303,7 +361,7 @@ tableBody.addEventListener('click', async (event) => {
       await deleteResource(currentConfig.endpoint, id)
       await loadRows(currentConfig)
     } catch (error) {
-      alert(`Error al borrar: ${error.message}`)
+      showAdminMessage(`No se pudo borrar el registro: ${error.message}`)
     }
   }
 
@@ -316,7 +374,7 @@ tableBody.addEventListener('click', async (event) => {
         renderForm(currentConfig, row)
       }
     } catch (error) {
-      alert(`Error al cargar registro: ${error.message}`)
+      showAdminMessage(`No se pudo cargar el registro: ${error.message}`)
     }
   }
 })

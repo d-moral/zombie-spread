@@ -33,6 +33,30 @@ export const getSector = async (req, res) => {
   }
 };
 
+function validarDatosSector({ ciudad_id, nombre, nivel_resistencia, poblacion, zombies_asignados }) {
+  if (!Number.isInteger(Number(ciudad_id)) || Number(ciudad_id) <= 0) {
+    return "La ciudad del sector es obligatoria.";
+  }
+
+  if (!nombre || String(nombre).trim() === "") {
+    return "El nombre del sector es obligatorio.";
+  }
+
+  if (!Number.isInteger(Number(nivel_resistencia)) || Number(nivel_resistencia) < 1) {
+    return "El nivel de resistencia debe ser un entero mayor o igual a 1.";
+  }
+
+  if (!Number.isInteger(Number(poblacion)) || Number(poblacion) < 0) {
+    return "La población debe ser un entero mayor o igual a 0.";
+  }
+
+  if (!Number.isInteger(Number(zombies_asignados)) || Number(zombies_asignados) < 0) {
+    return "Los zombies asignados deben ser un entero mayor o igual a 0.";
+  }
+
+  return null;
+}
+
 // POST /api/sectores → crea un sector.
 export const createSector = async (req, res) => {
   try {
@@ -46,6 +70,17 @@ export const createSector = async (req, res) => {
       genera_hordas = false,
       zombies_asignados = 0,
     } = req.body;
+
+    const validationError = validarDatosSector({
+      ciudad_id,
+      nombre,
+      nivel_resistencia,
+      poblacion,
+      zombies_asignados,
+    });
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
+    }
 
     const result = await pool.query(
       `INSERT INTO sector
@@ -84,6 +119,17 @@ export const updateSector = async (req, res) => {
       genera_hordas,
       zombies_asignados,
     } = req.body;
+
+    const validationError = validarDatosSector({
+      ciudad_id,
+      nombre,
+      nivel_resistencia,
+      poblacion,
+      zombies_asignados,
+    });
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
+    }
 
     const result = await pool.query(
       `UPDATE sector

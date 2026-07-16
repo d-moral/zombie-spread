@@ -1515,6 +1515,32 @@ button[data-action="borrar"]:hover {
   margin: 24px 0 32px;
 }
 
+.admin-message {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 43, 43, 0.45);
+  border-radius: 12px;
+  background: rgba(255, 43, 43, 0.12);
+  color: #ffd6d6;
+  font-family: var(--font-body);
+  line-height: 1.35;
+}
+
+.admin-message[data-type="success"] {
+  border-color: rgba(57, 255, 20, 0.38);
+  background: rgba(57, 255, 20, 0.1);
+  color: #d8ffd2;
+}
+
+.admin-field-hint {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .admin-form label {
   display: flex;
   flex-direction: column;
