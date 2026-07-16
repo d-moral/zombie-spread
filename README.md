@@ -481,6 +481,7 @@ Los tests cubren:
 ![Ataque](docs/screenshots/07-ataque.png)
 ![Ataque](docs/screenshots/08-ataque.png)
 ![Historial](docs/screenshots/09-historial.png)
+![Admin](docs/screenshots/10-admin.png)
 ![Admin](docs/screenshots/11-admin.png)
 ![Admin](docs/screenshots/12-admin.png)
 ![Admin](docs/screenshots/13-admin.png)
