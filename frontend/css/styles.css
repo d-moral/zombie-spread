@@ -2164,6 +2164,13 @@ input[type="range"]:disabled::-moz-range-thumb {
   line-height: 1.4;
 }
 
+.modal--delete-confirm .modal__panel h2 {
+  color: #ff666b;
+  font-style: italic;
+  text-transform: uppercase;
+  text-shadow: var(--shadow-red);
+}
+
 .victory-summary {
   margin: 60px 36px 120px;
   padding: 40px;

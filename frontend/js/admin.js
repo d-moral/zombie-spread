@@ -72,6 +72,10 @@ const adminForm    = document.getElementById('admin-form')
 const tableHead    = document.getElementById('admin-table-head')
 const tableBody    = document.getElementById('admin-table-body')
 const adminPagination = document.getElementById('admin-pagination')
+const deleteConfirmModal = document.getElementById('delete-confirm-modal')
+const deleteConfirmMessage = document.getElementById('delete-confirm-message')
+const deleteConfirmAccept = document.getElementById('delete-confirm-accept')
+const deleteConfirmCancel = document.getElementById('delete-confirm-cancel')
 
 const PAGE_SIZE = 5
 
@@ -79,6 +83,8 @@ let currentConfig = adminTables[0]
 let editingId     = null
 let lookupData    = {}
 let currentPage   = 1
+let pendingDeleteConfirmation = null
+let deleteConfirmationTrigger = null
 
 const relationResources = {
   ciudades: { endpoint: '/ciudades', labelKey: 'nombre' },
@@ -339,6 +345,53 @@ function clearAdminMessage() {
   delete messageElement.dataset.type
 }
 
+function showDeleteConfirmation(config, id, triggerElement) {
+  deleteConfirmationTrigger = triggerElement
+  deleteConfirmMessage.textContent = `¿Seguro que querés eliminar este registro de ${config.name.toLowerCase()}? ID: ${id}.`
+  deleteConfirmModal.hidden = false
+  deleteConfirmAccept.focus()
+
+  return new Promise((resolve) => {
+    pendingDeleteConfirmation = resolve
+  })
+}
+
+function closeDeleteConfirmation(confirmed) {
+  if (deleteConfirmModal.hidden) return
+
+  deleteConfirmModal.hidden = true
+  pendingDeleteConfirmation?.(confirmed)
+  pendingDeleteConfirmation = null
+
+  if (deleteConfirmationTrigger?.isConnected) {
+    deleteConfirmationTrigger.focus()
+  }
+  deleteConfirmationTrigger = null
+}
+
+function trapDeleteConfirmationFocus(event) {
+  const focusableElements = [deleteConfirmCancel, deleteConfirmAccept]
+  const firstElement = focusableElements[0]
+  const lastElement = focusableElements[focusableElements.length - 1]
+
+  if (!focusableElements.includes(document.activeElement)) {
+    event.preventDefault()
+    firstElement.focus()
+    return
+  }
+
+  if (event.shiftKey && document.activeElement === firstElement) {
+    event.preventDefault()
+    lastElement.focus()
+    return
+  }
+
+  if (!event.shiftKey && document.activeElement === lastElement) {
+    event.preventDefault()
+    firstElement.focus()
+  }
+}
+
 async function refreshLookups(config) {
   lookupData = {}
   await loadLookups(config)
@@ -413,6 +466,24 @@ adminTabs.addEventListener('click', async (event) => {
   if (config) await renderAdmin(config)
 })
 
+deleteConfirmAccept.addEventListener('click', () => closeDeleteConfirmation(true))
+deleteConfirmCancel.addEventListener('click', () => closeDeleteConfirmation(false))
+deleteConfirmModal.addEventListener('click', (event) => {
+  if (event.target === deleteConfirmModal) closeDeleteConfirmation(false)
+})
+document.addEventListener('keydown', (event) => {
+  if (deleteConfirmModal.hidden) return
+
+  if (event.key === 'Escape') {
+    closeDeleteConfirmation(false)
+    return
+  }
+
+  if (event.key === 'Tab') {
+    trapDeleteConfirmationFocus(event)
+  }
+})
+
 adminPagination.addEventListener('click', async (event) => {
   const btn = event.target.closest('[data-page-action]')
   if (!btn || btn.disabled) return
@@ -466,10 +537,16 @@ tableBody.addEventListener('click', async (event) => {
   const { id, action } = btn.dataset
 
   if (action === 'borrar') {
+    const deleteConfig = currentConfig
+    const confirmed = await showDeleteConfirmation(deleteConfig, id, btn)
+    if (!confirmed) return
+
+    clearAdminMessage()
     try {
-      await deleteResource(currentConfig.endpoint, id)
-      await refreshLookups(currentConfig)
-      await loadRows(currentConfig)
+      await deleteResource(deleteConfig.endpoint, id)
+      await refreshLookups(deleteConfig)
+      await loadRows(deleteConfig)
+      showAdminMessage('Registro eliminado correctamente.', 'success')
     } catch (error) {
       showAdminMessage(`No se pudo borrar el registro: ${error.message}`)
     }
