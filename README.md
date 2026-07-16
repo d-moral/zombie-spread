@@ -472,7 +472,6 @@ Los tests cubren:
 
 ## Capturas de pantalla
 
-```md
 ![Inicio](docs/screenshots/01-index.png)
 ![Inicio](docs/screenshots/02-index.png)
 ![Ciudad](docs/screenshots/03-ciudad.png)
@@ -485,4 +484,3 @@ Los tests cubren:
 ![Admin](docs/screenshots/11-admin.png)
 ![Admin](docs/screenshots/12-admin.png)
 ![Admin](docs/screenshots/13-admin.png)
-```
