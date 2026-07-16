@@ -965,6 +965,52 @@ main,
   font-size: 1.6rem;
 }
 
+/* Cuando la ciudad está conquistada, los stats pasan a estar en fila horizontal */
+body.city-conquered .stats-grid--vertical {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+/* Cuando la ciudad está conquistada, la columna de stats deja de estar
+   encajonada en 300px para que los 4 cuadros puedan ponerse en fila */
+body.city-conquered .battlefield-content-grid {
+  grid-template-columns: 1fr;
+}
+
+/* Que cada stat-card se comporte como “bloque” dentro de la fila */
+body.city-conquered .stats-grid--vertical .stat-card {
+  flex: 1 1 220px; /* ajuste según el ancho que quieras */
+  min-width: 220px;
+}
+
+.defense-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Cuando la ciudad está conquistada, ya no tiene sentido seguir
+   asignando o retirando defensa: se ocultan los botones */
+body.city-conquered .defense-actions {
+  display: none;
+}
+
+/* Cuando la ciudad está conquistada, se oculta también el slider de defensa */
+body.city-conquered .defense-controls .slider-container {
+  display: none;
+}
+
+/* Ocultar título y grilla de "Zonas libres" cuando la ciudad ya está conquistada */
+body.city-conquered .dashboard-zones-headers {
+  grid-template-columns: 1fr;
+}
+
+body.city-conquered .dashboard-zones-headers .section-label--danger,
+body.city-conquered #free-zones {
+  display: none;
+}
+
 .stats-grid {
   margin-top: 40px;
 }
@@ -1331,6 +1377,8 @@ main,
   font-family: Arial, sans-serif;
   line-height: 1.4;
 }
+
+
 
 /* ==========================================================================
    HISTORIAL.HTML + ADMIN.HTML
@@ -2074,6 +2122,89 @@ input[type="range"]:disabled::-moz-range-thumb {
 .battle-result__btn--lose:focus-visible {
   background: var(--surface-strong);
   border-color: var(--muted);
+}
+
+/* Popup de victoria */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal__panel {
+  width: min(440px, calc(100% - 48px));
+  padding: 44px 40px;
+  border: 3px solid var(--danger);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  text-align: center;
+  box-shadow: var(--shadow-red);
+}
+
+.modal__panel h2 {
+  margin: 0 0 18px;
+  color: var(--acid);
+  font-family: var(--font-condensed);
+  font-size: 2.4rem;
+  text-shadow: var(--shadow-acid);
+}
+
+.modal__panel p {
+  margin: 0 0 30px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.victory-summary {
+  margin: 60px 36px 120px;
+  padding: 40px;
+  border: 3px solid var(--acid);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.victory-summary h2 {
+  margin: 0 0 30px;
+  color: var(--acid);
+  font-family: var(--font-condensed);
+  font-size: 2rem;
+  text-shadow: var(--shadow-acid);
+}
+
+.victory-summary__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+}
+
+.victory-summary__stat {
+  padding: 20px 24px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-strong);
+}
+
+.victory-summary__stat strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--acid);
+  font-size: 1.8rem;
+}
+
+.victory-summary__stat span {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-transform: uppercase;
 }
 
 

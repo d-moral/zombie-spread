@@ -10,8 +10,14 @@
 </head>
 <body>
     <div id="navbar-container"></div>
-
+    
     <main>
+        <!-- Resumen final, aparece después de cerrar el modal de victoria -->
+        <section id="victory-summary" class="victory-summary" hidden aria-labelledby="victory-summary-title">
+            <h2 id="victory-summary-title">Resumen de la partida</h2>
+            <div id="victory-summary-content" class="victory-summary__grid"></div>
+        </section>
+        
         <!-- Títulos alineados -->
         <div class="dashboard-zones-headers">
             <!-- Columna izquierda: Registro -->
@@ -63,5 +69,7 @@
             <button id="battle-result-close" class="btn battle-result__btn" type="button"></button>
         </div>
     </div>
+
+    
 </body>
 </html>
