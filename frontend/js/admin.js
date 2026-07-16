@@ -71,10 +71,14 @@ const entityEndpoint = document.getElementById('admin-entity-endpoint')
 const adminForm    = document.getElementById('admin-form')
 const tableHead    = document.getElementById('admin-table-head')
 const tableBody    = document.getElementById('admin-table-body')
+const adminPagination = document.getElementById('admin-pagination')
+
+const PAGE_SIZE = 5
 
 let currentConfig = adminTables[0]
 let editingId     = null
 let lookupData    = {}
+let currentPage   = 1
 
 const relationResources = {
   ciudades: { endpoint: '/ciudades', labelKey: 'nombre' },
@@ -121,6 +125,10 @@ function formatOption(value) {
 function extractRows(response) {
   if (Array.isArray(response)) return response
   return response?.data ?? []
+}
+
+function extractPagination(response) {
+  return Array.isArray(response) ? null : response?.pagination ?? null
 }
 
 function relationLabel(field, value) {
@@ -336,16 +344,41 @@ async function refreshLookups(config) {
   await loadLookups(config)
 }
 
+function renderPagination(pagination) {
+  if (!pagination) {
+    adminPagination.innerHTML = ''
+    return
+  }
+
+  adminPagination.innerHTML = `
+    <button class="btn btn--ghost" type="button" data-page-action="prev" ${pagination.page <= 1 ? 'disabled' : ''}>Anterior</button>
+    <span>Página ${escapeHtml(pagination.page)} de ${escapeHtml(pagination.totalPages)} · ${escapeHtml(pagination.total)} registros</span>
+    <button class="btn btn--ghost" type="button" data-page-action="next" ${pagination.page >= pagination.totalPages ? 'disabled' : ''}>Siguiente</button>
+  `
+}
+
 // ─── Carga de filas ───────────────────────────────────────────────────────────
 async function loadRows(config) {
   tableBody.innerHTML = `<tr><td colspan="10" class="vacio">Cargando...</td></tr>`
   try {
-    const response = await listResource(config.endpoint)
+    const response = await listResource(`${config.endpoint}?page=${currentPage}&limit=${PAGE_SIZE}`)
     const rows = extractRows(response)
+    const pagination = extractPagination(response)
+
+    if (pagination && currentPage > pagination.totalPages) {
+      currentPage = pagination.totalPages
+      await loadRows(config)
+      return
+    }
+
     renderTable(config, rows)
-    entityEndpoint.textContent = `${rows.length} registro${rows.length === 1 ? '' : 's'}`
+    renderPagination(pagination)
+    entityEndpoint.textContent = pagination
+      ? `${pagination.total} registro${pagination.total === 1 ? '' : 's'}`
+      : `${rows.length} registro${rows.length === 1 ? '' : 's'}`
   } catch (error) {
     tableBody.innerHTML = `<tr><td colspan="10" class="vacio">Error al cargar: ${escapeHtml(error.message)}</td></tr>`
+    adminPagination.innerHTML = ''
   }
 }
 
@@ -353,6 +386,7 @@ async function loadRows(config) {
 async function renderAdmin(config) {
   currentConfig = config
   editingId = null
+  currentPage = 1
   entityTitle.textContent = config.name
   await loadLookups(config)
   renderForm(config)
@@ -379,6 +413,21 @@ adminTabs.addEventListener('click', async (event) => {
   if (config) await renderAdmin(config)
 })
 
+adminPagination.addEventListener('click', async (event) => {
+  const btn = event.target.closest('[data-page-action]')
+  if (!btn || btn.disabled) return
+
+  if (btn.dataset.pageAction === 'prev') {
+    currentPage = Math.max(1, currentPage - 1)
+  }
+
+  if (btn.dataset.pageAction === 'next') {
+    currentPage += 1
+  }
+
+  await loadRows(currentConfig)
+})
+
 // Submit del form → crear o editar
 adminForm.addEventListener('submit', async (event) => {
   event.preventDefault()
@@ -400,6 +449,7 @@ adminForm.addEventListener('submit', async (event) => {
       showAdminMessage('Registro creado correctamente.', 'success')
     }
     editingId = null
+    currentPage = 1
     await refreshLookups(currentConfig)
     renderForm(currentConfig)
     showAdminMessage('Registro guardado correctamente.', 'success')

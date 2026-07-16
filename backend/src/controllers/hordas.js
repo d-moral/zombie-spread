@@ -1,20 +1,31 @@
 import pool from '../db.js'
+import { getPagination, paginatedResponse } from '../utils/pagination.js'
 
-// GET → trae todas las hordas. Acepta ciudad_id=1 para filtrar por ciudad
+// GET → trae todas las hordas. Acepta ciudad_id=1 para filtrar por ciudad y page/limit para admin.
 export const getHordas = async (req, res) => {
   try {
     const { ciudad_id } = req.query
-    const result = ciudad_id
-      ? await pool.query(
-          `SELECT h.*
-           FROM horda h
-           JOIN sector s ON s.id = h.sector_origen_id
-           WHERE s.ciudad_id = $1
-           ORDER BY h.id`,
-          [ciudad_id]
-        )
-      : await pool.query('SELECT * FROM horda ORDER BY id')
-    res.json(result.rows)
+    const pagination = getPagination(req.query)
+
+    const fromClause = ciudad_id
+      ? `FROM horda h
+         JOIN sector s ON s.id = h.sector_origen_id
+         WHERE s.ciudad_id = $1`
+      : 'FROM horda h'
+    const params = ciudad_id ? [ciudad_id] : []
+
+    if (!pagination.hasPagination) {
+      const result = await pool.query(`SELECT h.* ${fromClause} ORDER BY h.id`, params)
+      return res.json(result.rows)
+    }
+
+    const resultParams = [...params, pagination.limit, pagination.offset]
+    const [result, countResult] = await Promise.all([
+      pool.query(`SELECT h.* ${fromClause} ORDER BY h.id LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, resultParams),
+      pool.query(`SELECT COUNT(*)::int AS total ${fromClause}`, params),
+    ])
+
+    return res.json(paginatedResponse(result.rows, countResult.rows[0].total, pagination))
   } catch (error) {
     res.status(500).json({ error: 'Error al obtener hordas' })
   }

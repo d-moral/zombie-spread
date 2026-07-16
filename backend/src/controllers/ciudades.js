@@ -1,11 +1,23 @@
 import pool from '../db.js'
 import { resolverAtaque } from '../services/motor.js'
+import { getPagination, paginatedResponse } from '../utils/pagination.js'
 
-// GET /api/ciudades → trae todas las ciudades
+// GET /api/ciudades → trae todas las ciudades. Acepta page/limit para admin.
 export const getCiudades = async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM ciudad ORDER BY id')
-        res.json(result.rows)
+        const pagination = getPagination(req.query)
+
+        if (!pagination.hasPagination) {
+            const result = await pool.query('SELECT * FROM ciudad ORDER BY id')
+            return res.json(result.rows)
+        }
+
+        const [result, countResult] = await Promise.all([
+            pool.query('SELECT * FROM ciudad ORDER BY id LIMIT $1 OFFSET $2', [pagination.limit, pagination.offset]),
+            pool.query('SELECT COUNT(*)::int AS total FROM ciudad'),
+        ])
+
+        return res.json(paginatedResponse(result.rows, countResult.rows[0].total, pagination))
     } catch (error) {
         res.status(500).json({ error: 'Error al obtener ciudades' })
     }

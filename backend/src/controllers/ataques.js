@@ -1,21 +1,31 @@
 import pool from '../db.js'
+import { getPagination, paginatedResponse } from '../utils/pagination.js'
 
-// GET /api/ataques → lista ataques. Permite filtrar por ciudad_id.
+// GET /api/ataques → lista ataques. Permite filtrar por ciudad_id y paginar con page/limit.
 export const getAtaques = async (req, res) => {
     try {
         const { ciudad_id } = req.query
-        const result = ciudad_id
-            ? await pool.query(
-                `SELECT a.*
-                 FROM ataque a
-                 JOIN sector s ON s.id = a.sector_objetivo_id
-                 WHERE s.ciudad_id = $1
-                 ORDER BY a.fecha DESC, a.id DESC`,
-                [ciudad_id]
-            )
-            : await pool.query('SELECT * FROM ataque ORDER BY fecha DESC, id DESC')
+        const pagination = getPagination(req.query)
 
-        res.json(result.rows)
+        const fromClause = ciudad_id
+            ? `FROM ataque a
+               JOIN sector s ON s.id = a.sector_objetivo_id
+               WHERE s.ciudad_id = $1`
+            : 'FROM ataque a'
+        const params = ciudad_id ? [ciudad_id] : []
+
+        if (!pagination.hasPagination) {
+            const result = await pool.query(`SELECT a.* ${fromClause} ORDER BY a.fecha DESC, a.id DESC`, params)
+            return res.json(result.rows)
+        }
+
+        const resultParams = [...params, pagination.limit, pagination.offset]
+        const [result, countResult] = await Promise.all([
+            pool.query(`SELECT a.* ${fromClause} ORDER BY a.fecha DESC, a.id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, resultParams),
+            pool.query(`SELECT COUNT(*)::int AS total ${fromClause}`, params),
+        ])
+
+        return res.json(paginatedResponse(result.rows, countResult.rows[0].total, pagination))
     } catch (error) {
         res.status(500).json({ error: 'Error al obtener ataques' })
     }

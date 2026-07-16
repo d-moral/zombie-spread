@@ -1541,6 +1541,22 @@ button[data-action="borrar"]:hover {
   letter-spacing: 0;
 }
 
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-family: var(--font-display);
+}
+
+.admin-pagination .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .admin-form label {
   display: flex;
   flex-direction: column;

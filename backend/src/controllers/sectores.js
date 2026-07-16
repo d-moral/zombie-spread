@@ -1,17 +1,27 @@
 import pool from "../db.js";
+import { getPagination, paginatedResponse } from "../utils/pagination.js";
 
-// GET /api/sectores → lista sectores. Permite filtrar por ciudad_id.
+// GET /api/sectores → lista sectores. Permite filtrar por ciudad_id y paginar con page/limit.
 export const getSectores = async (req, res) => {
   try {
     const { ciudad_id } = req.query;
-    const result = ciudad_id
-      ? await pool.query(
-          "SELECT * FROM sector WHERE ciudad_id = $1 ORDER BY id",
-          [ciudad_id],
-        )
-      : await pool.query("SELECT * FROM sector ORDER BY id");
+    const pagination = getPagination(req.query);
 
-    res.json(result.rows);
+    const whereClause = ciudad_id ? "WHERE ciudad_id = $1" : "";
+    const params = ciudad_id ? [ciudad_id] : [];
+
+    if (!pagination.hasPagination) {
+      const result = await pool.query(`SELECT * FROM sector ${whereClause} ORDER BY id`, params);
+      return res.json(result.rows);
+    }
+
+    const resultParams = [...params, pagination.limit, pagination.offset];
+    const [result, countResult] = await Promise.all([
+      pool.query(`SELECT * FROM sector ${whereClause} ORDER BY id LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, resultParams),
+      pool.query(`SELECT COUNT(*)::int AS total FROM sector ${whereClause}`, params),
+    ]);
+
+    return res.json(paginatedResponse(result.rows, countResult.rows[0].total, pagination));
   } catch (error) {
     res.status(500).json({ error: "Error al obtener sectores" });
   }
