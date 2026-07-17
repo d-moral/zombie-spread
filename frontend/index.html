@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZombieSpread | Inicio</title>
+    <link rel="icon" type="image/png" href="img/app-icon.png">
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/index.js" defer></script>
+    <script src="js/navbar.js" defer></script>
+  </head>
+  <body>
+    <div id="navbar-container"></div>
+
+    <main>
+      <section class="hero section-grid" aria-labelledby="hero-title">
+        <figure class="hero__image image-panel">
+          <img
+            src="img/zombie-hero.jpg"
+            alt="Horda zombie avanzando por una ciudad oscura"
+          />
+        </figure>
+
+        <div class="hero__copy bordered-panel">
+          <p class="eyebrow">☣ ZombieSpread</p>
+          <h1 id="hero-title" class="glow-title">
+            El virus comenzó. <span>Tú lo controlas</span>
+          </h1>
+          <p>
+            Ha ocurrido una catástrofe y en el caos, tú controlas las mareas de
+            zombies.
+          </p>
+          <p>
+            Debes atacar a los humanos con las hordas zombies. Asegura y protege
+            los barrios conquistados. No dejes a ningún humano vivo y
+            contágialos.
+          </p>
+        </div>
+      </section>
+
+      <section class="how-to bordered-panel" aria-labelledby="how-to-title">
+        <div class="how-to__steps">
+          <h2 id="how-to-title" class="section-title glow-title">Cómo jugar</h2>
+          <ol class="steps-list">
+            <li>
+              <h3>Elige tu objetivo</h3>
+              <p>Revisá la resistencia del sector, su tipo y los zombies que tenés disponibles antes de lanzar el ataque.</p>
+            </li>
+            <li>
+              <h3>Conquista el sector</h3>
+              <p>Enviá tu horda a invadir. Si ganás, el sector queda infectado y pasa a formar parte de tu territorio.</p>
+            </li>
+            <li>
+              <h3>Defiende lo tomado</h3>
+              <p>Los civiles pueden lanzar un contraataque sobre zonas desprotegidas. Reforzá para no perder terreno.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="alert-banner bordered-panel" aria-labelledby="alert-title">
+        <span class="alert-banner__icon" aria-hidden="true">⚠️</span>
+        <div>
+          <h2 id="alert-title">Cuidado con las represalias</h2>
+          <p>
+            Si la cantidad de zombies atacando supera el 80% de tus zombies totales, los civiles lanzarán
+            un contraataque a una de tus zonas infectadas desprotegidas.
+          </p>
+        </div>
+      </section>
+
+      <section class="selection-block" aria-labelledby="city-title">
+        <div class="objectives-header">
+          <span class="tactical-prefix">SYS_REC_08 // DESIGNACIÓN DE OBJETIVOS</span>
+          <h2 id="city-title">SELECCIÓN DE OBJETIVOS</h2>
+        </div>
+
+        <div id="city-list" class="objectives-list" aria-live="polite"></div>
+      </section>
+    </main>
+  </body>
+</html>

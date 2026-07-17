@@ -1,0 +1,27 @@
+{
+  "name": "tp_software",
+  "version": "1.0.0",
+  "description": "ZombieSpread backend API",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mai-higa/TP_software.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mai-higa/TP_software/issues"
+  },
+  "homepage": "https://github.com/mai-higa/TP_software#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "pg": "^8.22.0"
+  }
+}

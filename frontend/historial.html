@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZombieSpread | Historial</title>
+  <link rel="icon" type="image/png" href="img/app-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/historial.js" defer></script>
+  <script src="js/navbar.js" defer></script>
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <main>
+    <section class="page-heading" aria-labelledby="history-title">
+      <p class="eyebrow">Registro de ataques</p>
+      <h1 id="history-title" class="glow-title">Historial de la infección</h1>
+      <p>Resumen de ataques realizados, cargado desde la API y la tabla <code>ataque</code>.</p>
+    </section>
+
+    <section class="table-panel" aria-labelledby="history-table-title">
+      <div class="table-panel__header">
+        <h2 id="history-table-title">Ataques registrados</h2>
+        <a class="btn" href="index.html#city-title">Elegir ciudad</a>
+      </div>
+
+      <div class="responsive-table">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ciudad</th>
+              <th>Horda</th>
+              <th>Objetivo</th>
+              <th>Resultado</th>
+              <th>Bajas</th>
+              <th>Contraofensiva</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
